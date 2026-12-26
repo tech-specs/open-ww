@@ -4,7 +4,7 @@ A responsive desktop shell for the multilingual composition prototype. The UI is
 
 ## Development
 
-Prerequisites: Rust stable (Tauri 2.13 requires Rust 1.92 or later), Node.js 20+, and platform Tauri prerequisites. On Linux install the WebKitGTK 4.1 development libraries and GTK 3 development files; on Windows install the MSVC C++ Build Tools and WebView2 runtime.
+Prerequisites: Rust 1.92 or later and platform Tauri prerequisites. On Linux install the WebKitGTK 4.1 development libraries and GTK 3 development files; on Windows install the MSVC C++ Build Tools and WebView2 runtime.
 
 From this directory:
 
@@ -13,7 +13,7 @@ cargo install tauri-cli --version 2.13.1 --locked
 cargo tauri dev
 ```
 
-The local development server binds only to `127.0.0.1:1420`. Production bundles use the static UI directory directly.
+Tauri serves the static UI through its built-in development server. Production bundles embed the same static UI directory directly.
 
 ## Build targets
 
