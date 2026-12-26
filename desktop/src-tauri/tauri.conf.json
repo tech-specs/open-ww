@@ -1,0 +1,55 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Open Words Workbench",
+  "version": "0.1.0",
+  "identifier": "org.openww.workbench",
+  "build": {
+    "devUrl": "http://localhost:1420",
+    "beforeDevCommand": "node scripts/dev-server.mjs",
+    "frontendDist": "../ui"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "Open Words Workbench",
+        "width": 1280,
+        "height": 820,
+        "minWidth": 760,
+        "minHeight": 560,
+        "resizable": true
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src ipc: http://ipc.localhost"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["deb", "rpm", "pacman", "msi", "nsis"],
+    "category": "Education",
+    "shortDescription": "A multilingual composition workbench",
+    "longDescription": "An offline-first workspace for exploring words, morphology, sentence composition, and source evidence across historical languages.",
+    "publisher": "open-ww contributors",
+    "license": "GPL-2.0-only",
+    "licenseFile": "../../LICENSE",
+    "icon": ["icons/icon.png", "icons/icon.ico"],
+    "linux": {
+      "deb": {
+        "depends": ["libwebkit2gtk-4.1-0", "libgtk-3-0"]
+      },
+      "rpm": {
+        "depends": ["webkit2gtk4.1", "gtk3"]
+      },
+      "pacman": {
+        "depends": ["webkit2gtk-4.1", "gtk3"]
+      }
+    },
+    "windows": {
+      "webviewInstallMode": { "type": "downloadBootstrapper" },
+      "nsis": {
+        "displayLanguageSelector": false,
+        "installerIcon": "icons/icon.ico"
+      }
+    }
+  }
+}

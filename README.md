@@ -10,10 +10,16 @@ An open-source, local-first prototype for Latin lookup and source-grounded study
 - `docs/multilingual-composition-workbench.md` — language-pack design, deterministic linguistic contract, multilingual source/licensing review, citations, and diachronic learning model.
 - `docs/data-provenance.md` — source lineage and requirements for future corpus integration.
 - `docs/project-status.md` — implemented scope and unresolved work.
+- `desktop/` — responsive Tauri desktop companion with an interactive sentence/paragraph builder.
+- `docs/desktop-distribution.md` — Linux/Windows packaging plan, release controls, and platform-validation gates.
 
 ## Run the prototypes
 
 Open either HTML file in a current browser. No build step, external library, or account is required. The demos use only the sample records bundled in their source.
+
+## Desktop companion
+
+The Tauri desktop prototype has its own window and shares the same static interaction model. It builds Debian `.deb`, RPM `.rpm`, Arch `pacman` metadata, and Windows MSI/NSIS packages in GitHub Actions. Linux uses the system WebKitGTK 4.1 runtime; Windows uses WebView2. See [`desktop/README.md`](desktop/README.md) for developer setup and [`docs/desktop-distribution.md`](docs/desktop-distribution.md) for release constraints. Native packages are not yet built or signed.
 
 ## Scope and data
 

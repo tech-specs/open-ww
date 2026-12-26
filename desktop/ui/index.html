@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101820">
+  <title>Open Words Workbench</title>
+  <link rel="stylesheet" href="app.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="rail" aria-label="Primary navigation">
+      <a class="brand" href="#compose" aria-label="Open Words Workbench home"><span class="brand-mark">W</span><span class="brand-name">Open Words<small>Workbench</small></span></a>
+      <nav class="nav">
+        <button class="nav-item active" data-view="compose"><span>✎</span> Compose</button>
+        <button class="nav-item" data-view="lexicon"><span>⌕</span> Lexicon</button>
+        <button class="nav-item" data-view="sources"><span>▤</span> Sources</button>
+      </nav>
+      <div class="rail-foot"><span class="offline-dot"></span> Offline workspace<br><small>Local prototype · 0.1</small></div>
+    </aside>
+    <main class="workbench">
+      <header class="topbar"><div><div class="eyebrow">LANGUAGE LAB / COMPOSITION</div><h1 id="view-title">Sentence builder</h1></div><div class="top-actions"><span class="saved"><span></span> Editing locally</span><button id="help-button" class="icon-button" aria-label="Help">?</button></div></header>
+      <section class="toolbar" aria-label="Composition controls"><label class="select-wrap">Language <select id="language"><option value="la">Latin · Classical</option><option value="grc">Greek · Attic</option><option value="hbo">Hebrew · Biblical</option><option value="arc">Aramaic · Imperial</option><option value="akk">Akkadian · Old Babylonian</option></select></label><span class="toolbar-divider"></span><label class="select-wrap">Workspace <select><option>Untitled study</option><option>New workspace…</option></select></label><div class="toolbar-spacer"></div><button id="reset-button" class="text-button">Reset draft</button></section>
+      <div class="content-grid">
+        <section class="editor-column" aria-label="Sentence composition editor">
+          <div class="section-heading"><div><div class="eyebrow">DRAFT / SENTENCE 01</div><h2>Build with words</h2></div><button id="add-sentence" class="small-button">＋ Add sentence</button></div>
+          <p class="instruction">Arrange the words, inspect their forms, then add a gloss. The editor preserves your input; it does not claim to parse or validate grammar.</p>
+          <div id="sentence-list" class="sentence-list" aria-live="polite"></div>
+          <form id="add-word-form" class="add-word"><label for="new-word">Add a word or form</label><div class="input-row"><input id="new-word" autocomplete="off" placeholder="Type a form, e.g. amīcus" required><input id="new-gloss" autocomplete="off" placeholder="Gloss / note (optional)"><button class="primary-button" type="submit">Add to sentence</button></div></form>
+          <div class="paragraph-heading"><div><div class="eyebrow">PARAGRAPH</div><h2>Reading draft</h2></div><span id="sentence-count" class="count-pill">1 sentence</span></div>
+          <div id="paragraph" class="paragraph" aria-live="polite"></div>
+        </section>
+        <aside class="inspector" aria-label="Word inspector">
+          <div class="inspector-head"><div><div class="eyebrow">INSPECTOR</div><h2 id="inspector-title">Choose a word</h2></div><span class="inspector-icon">⌘</span></div>
+          <div id="inspector-content" class="inspector-content"><div class="empty-state"><span>↖</span><p>Select a token in the draft to review its supplied notes and available source references.</p></div></div>
+          <div class="palette-head"><div><div class="eyebrow">WORD PALETTE</div><h3>Starter vocabulary</h3></div><button id="shuffle-palette" class="icon-button" aria-label="Refresh vocabulary">↻</button></div>
+          <div id="palette" class="palette"></div>
+          <div class="source-note"><span class="source-icon">i</span><p>Demo entries are labeled. Grammatical claims and citations must be supplied by a reviewed lexicon dataset before release.</p></div>
+        </aside>
+      </div>
+      <section id="reference-view" class="reference-view" hidden aria-live="polite"></section>
+      <footer class="statusbar"><span><i class="status-dot"></i> Editor ready</span><span>UTF-8 · Unicode-aware input</span><span>Sources: demo labels only</span></footer>
+    </main>
+  </div>
+  <dialog id="help-dialog"><form method="dialog"><button class="icon-button close" aria-label="Close help">×</button><div class="eyebrow">WORKBENCH GUIDE</div><h2>Compose, inspect, compare</h2><p>Click a token to inspect its supplied metadata. Use the arrow controls to reorder it, or the × control to remove it. Add your own forms and notes at any time.</p><p>This first desktop prototype uses illustrative entries only. It does not infer declension, syntax, translation, or historical relationships.</p><button class="primary-button">Got it</button></form></dialog>
+</body>
+</html>

@@ -1,0 +1,73 @@
+name: Desktop draft release
+
+on:
+  push:
+    tags:
+      - 'desktop-v*'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build ${{ matrix.platform }} release assets
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: Linux
+            os: ubuntu-22.04
+            bundles: deb,rpm,pacman
+          - platform: Windows
+            os: windows-latest
+            bundles: msi,nsis
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Check out tagged source
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+      - name: Install Linux build dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes build-essential curl wget file libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev patchelf libwebkit2gtk-4.1-dev libgtk-3-dev rpm
+      - name: Install Rust toolchain
+        run: |
+          rustup toolchain install 1.92.0 --profile minimal
+          rustup default 1.92.0
+      - name: Install Tauri CLI
+        run: cargo install tauri-cli --version 2.13.1 --locked
+      - name: Build platform packages
+        working-directory: desktop
+        run: cargo tauri build --bundles ${{ matrix.bundles }}
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: open-ww-${{ matrix.platform }}
+          path: desktop/src-tauri/target/release/bundle/
+          if-no-files-found: error
+          retention-days: 7
+
+  draft-release:
+    name: Assemble checksummed draft release
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download platform artifacts
+        uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53
+        with:
+          path: release-assets
+          merge-multiple: true
+      - name: Add artifact checksums
+        shell: bash
+        run: |
+          cd release-assets
+          find . -type f ! -name SHA256SUMS.txt -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS.txt
+      - name: Create or update draft GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          mapfile -d '' -t assets < <(find release-assets -type f -print0 | sort -z)
+          gh release create "$RELEASE_TAG" "${assets[@]}" --draft --title "Open Words Workbench ${RELEASE_TAG#desktop-}" --notes "Desktop packages built from ${GITHUB_SHA}. Linux packages depend on system WebKitGTK 4.1; Windows packages use the WebView2 bootstrapper. Windows installers are unsigned until the repository has a verified code-signing certificate. Inspect SHA256SUMS.txt before installation."
