@@ -1,0 +1,237 @@
+const PREFERENCES_KEY = 'open-ww.learning-preferences.v1';
+const REVIEW_KEY = 'open-ww.review-schedule.v1';
+const DAY_MS = 24 * 60 * 60 * 1000;
+const REVIEW_DAYS = [1, 3, 7, 14];
+const DEFAULT_PREFERENCES = Object.freeze({
+  focus: false,
+  stepByStep: true,
+  largeText: false,
+  reducedMotion: false,
+  density: 'comfortable'
+});
+
+function resolveStorage(storage) {
+  if (storage) return storage;
+  try { return globalThis.localStorage; } catch { return null; }
+}
+
+function readJson(key, fallback, storage) {
+  try {
+    const value = resolveStorage(storage)?.getItem(key);
+    return value ? JSON.parse(value) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+export function readPreferences(storage) {
+  const saved = readJson(PREFERENCES_KEY, {}, storage);
+  return {
+    focus: saved?.focus === true,
+    stepByStep: saved?.stepByStep !== false,
+    largeText: saved?.largeText === true,
+    reducedMotion: saved?.reducedMotion === true,
+    density: saved?.density === 'compact' ? 'compact' : 'comfortable'
+  };
+}
+
+export function writePreferences(preferences, storage) {
+  const safe = { ...DEFAULT_PREFERENCES, ...preferences };
+  safe.focus = safe.focus === true;
+  safe.stepByStep = safe.stepByStep !== false;
+  safe.largeText = safe.largeText === true;
+  safe.reducedMotion = safe.reducedMotion === true;
+  safe.density = safe.density === 'compact' ? 'compact' : 'comfortable';
+  try { resolveStorage(storage)?.setItem(PREFERENCES_KEY, JSON.stringify(safe)); } catch { /* Preferences remain usable for this session. */ }
+  return safe;
+}
+
+export function applyPreferences(document, preferences = readPreferences()) {
+  const body = document?.body;
+  if (!body) return;
+  body.dataset.focus = String(preferences.focus);
+  body.dataset.stepByStep = String(preferences.stepByStep);
+  body.dataset.largeText = String(preferences.largeText);
+  body.dataset.reducedMotion = String(preferences.reducedMotion);
+  body.dataset.density = preferences.density;
+}
+
+export function readReviewState(storage) {
+  const saved = readJson(REVIEW_KEY, {}, storage);
+  return saved && typeof saved === 'object' && !Array.isArray(saved) ? saved : {};
+}
+
+export function getDueEntries(entries, now = Date.now(), storage) {
+  const state = readReviewState(storage);
+  return entries.filter(entry => {
+    if (!entry || !entry.id || !entry.gloss || entry.kind === 'custom') return false;
+    const record = state[entry.id];
+    return !record || !Number.isFinite(record.dueAt) || record.dueAt <= now;
+  });
+}
+
+export function recordReview(entryId, rating, { now = Date.now(), storage } = {}) {
+  if (typeof entryId !== 'string' || !entryId) throw new TypeError('entryId must be a non-empty string');
+  if (!['remembered', 'review-sooner'].includes(rating)) throw new TypeError('Unsupported review rating');
+  const state = readReviewState(storage);
+  const previous = state[entryId] || { stage: 0, reviews: 0 };
+  const stage = rating === 'remembered' ? Math.min(REVIEW_DAYS.length, (previous.stage || 0) + 1) : 0;
+  const dueAt = rating === 'remembered' ? now + REVIEW_DAYS[stage - 1] * DAY_MS : now;
+  const record = { stage, reviews: (previous.reviews || 0) + 1, lastRating: rating, dueAt };
+  state[entryId] = record;
+  try { resolveStorage(storage)?.setItem(REVIEW_KEY, JSON.stringify(state)); } catch { /* The round still works without persistence. */ }
+  return record;
+}
+
+export function normalizeStudyText(value) {
+  return String(value ?? '').normalize('NFC').trim().replace(/\s+/g, ' ').toLocaleLowerCase();
+}
+
+export function mountPreferences(document, onChange = () => {}) {
+  let preferences = readPreferences();
+  const dialog = document.querySelector('#learning-settings');
+  const openButtons = document.querySelectorAll('[data-open-learning-settings]');
+  const controls = document.querySelectorAll('[data-learning-preference]');
+  const syncControls = () => {
+    controls.forEach(control => {
+      const key = control.dataset.learningPreference;
+      if (control.type === 'checkbox') control.checked = preferences[key] === true;
+      else control.value = preferences[key];
+    });
+    applyPreferences(document, preferences);
+  };
+  syncControls();
+  openButtons.forEach(button => button.addEventListener('click', () => dialog?.showModal()));
+  controls.forEach(control => control.addEventListener('change', () => {
+    preferences = writePreferences({ ...preferences, [control.dataset.learningPreference]: control.type === 'checkbox' ? control.checked : control.value });
+    syncControls();
+    onChange(preferences);
+  }));
+  dialog?.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
+  document.querySelector('[data-reset-learning-preferences]')?.addEventListener('click', () => {
+    preferences = writePreferences(DEFAULT_PREFERENCES);
+    syncControls();
+    onChange(preferences);
+  });
+  return { get: () => preferences };
+}
+
+export function mountReviewWidget(root, getEntries, getLanguage = () => 'Language') {
+  if (!root) return { refresh() {} };
+  const make = (tag, className, text) => {
+    const element = document.createElement(tag);
+    if (className) element.className = className;
+    if (text !== undefined) element.textContent = text;
+    return element;
+  };
+  const wrapper = make('div', 'learning-widget');
+  const title = make('h2', '', 'Short recall practice');
+  const intro = make('p', 'learning-intro', 'Try to recall the gloss, then compare your wording with the illustrative record. This checks sample text only; it does not verify a translation.');
+  const summary = make('p', 'learning-summary', '');
+  const start = make('button', 'primary-button', 'Start a small review');
+  start.type = 'button';
+  const status = make('p', 'learning-status');
+  status.setAttribute('role', 'status');
+  status.setAttribute('aria-live', 'polite');
+  const card = make('section', 'learning-card');
+  card.hidden = true;
+  const steps = make('p', 'learning-steps');
+  const form = document.createElement('form');
+  const label = make('label', 'learning-question', 'What gloss does this sample record show for');
+  const term = make('bdi', 'learning-term');
+  label.append(' ', term, '?');
+  const input = document.createElement('input');
+  input.type = 'text'; input.autocomplete = 'off'; input.name = 'recall-answer'; input.setAttribute('aria-label', 'Your remembered sample gloss');
+  const check = make('button', 'small-button', 'Compare with sample text'); check.type = 'submit';
+  const reveal = make('button', 'text-button', 'Reveal sample gloss'); reveal.type = 'button';
+  const feedback = make('p', 'learning-feedback'); feedback.setAttribute('role', 'status'); feedback.setAttribute('aria-live', 'polite');
+  const rating = make('div', 'learning-rating'); rating.hidden = true;
+  const remembered = make('button', 'small-button', 'I recalled it'); remembered.type = 'button';
+  const sooner = make('button', 'small-button', 'Review sooner'); sooner.type = 'button';
+  const next = make('button', 'primary-button', 'Continue'); next.type = 'button'; next.hidden = true;
+  form.append(label, input, check);
+  rating.append(remembered, sooner);
+  card.append(steps, form, reveal, feedback, rating, next);
+  wrapper.append(title, intro, summary, start, status, card);
+  root.replaceChildren(wrapper);
+
+  let queue = [];
+  let position = 0;
+  let current = null;
+  let sessionReviewed = 0;
+  let hasResponse = false;
+
+  const entries = () => (getEntries() || []).filter(entry => entry && entry.id && entry.gloss && entry.kind !== 'custom');
+  const updateSummary = () => {
+    const all = entries();
+    const due = getDueEntries(all);
+    summary.textContent = `${due.length} sample ${due.length === 1 ? 'form is' : 'forms are'} ready to review. Review scheduling stays on this device.`;
+  };
+  const showCard = () => {
+    current = queue[position];
+    if (!current) {
+      card.hidden = true;
+      status.textContent = `Round finished. ${sessionReviewed} review ${sessionReviewed === 1 ? 'choice was' : 'choices were'} saved on this device. No answer text or score was saved.`;
+      start.textContent = 'Start another round';
+      start.hidden = false;
+      updateSummary();
+      return;
+    }
+    card.hidden = false;
+    steps.textContent = `Step ${position + 1} of ${queue.length}: Try to recall, compare, then choose when to review again.`;
+    term.textContent = current.form;
+    input.value = '';
+    input.disabled = false;
+    check.disabled = false;
+    reveal.hidden = false;
+    feedback.textContent = '';
+    rating.hidden = true;
+    next.hidden = true;
+    hasResponse = false;
+    input.focus();
+  };
+  const showEvidence = (matched) => {
+    input.disabled = true;
+    check.disabled = true;
+    reveal.hidden = true;
+    feedback.textContent = matched === null
+      ? `Sample gloss: ${current.gloss}. This is an illustrative record, not a verified dictionary answer.`
+      : matched
+        ? 'Your wording matches this sample record. That only compares text; it is not an assessment of language knowledge.'
+        : `Your wording differs from this sample record. Sample gloss: ${current.gloss}. This is not a judgment about your ability.`;
+    rating.hidden = false;
+    hasResponse = true;
+  };
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    if (!current) return;
+    showEvidence(normalizeStudyText(input.value) === normalizeStudyText(current.gloss));
+  });
+  reveal.addEventListener('click', () => showEvidence(null));
+  const rate = ratingValue => {
+    if (!current || !hasResponse) return;
+    recordReview(current.id, ratingValue);
+    sessionReviewed += 1;
+    rating.hidden = true;
+    next.hidden = false;
+    feedback.textContent = 'Review preference saved on this device. Your response text was not saved.';
+  };
+  remembered.addEventListener('click', () => rate('remembered'));
+  sooner.addEventListener('click', () => rate('review-sooner'));
+  next.addEventListener('click', () => { position += 1; showCard(); });
+  start.addEventListener('click', () => {
+    const available = entries();
+    queue = getDueEntries(available);
+    position = 0;
+    sessionReviewed = 0;
+    if (!queue.length) {
+      status.textContent = available.length ? 'No sample entries are due yet. Come back when the next review is due.' : 'No practice entries are available in this language preview.';
+      return;
+    }
+    status.textContent = `A short review in ${getLanguage()}. Skip or stop whenever you like.`;
+    start.hidden = true;
+    showCard();
+  });
+  updateSummary();
+  return { refresh: updateSummary };
+}

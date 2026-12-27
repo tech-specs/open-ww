@@ -10,12 +10,13 @@ An open-source, local-first prototype for Latin lookup and source-grounded study
 - `docs/multilingual-composition-workbench.md` — language-pack design, deterministic linguistic contract, multilingual source/licensing review, citations, and diachronic learning model.
 - `docs/data-provenance.md` — source lineage and requirements for future corpus integration.
 - `docs/project-status.md` — implemented scope and unresolved work.
+- `docs/learning-and-accessibility.md` — learner-controlled interface preferences, sample recall practice, evidence, privacy, and accessibility gates.
 - `desktop/` — responsive Tauri desktop companion with an interactive sentence/paragraph builder.
 - `docs/desktop-distribution.md` — Linux/Windows packaging plan, release controls, and platform-validation gates.
 
 ## Run the prototypes
 
-Open either HTML file in a current browser. No build step, external library, or account is required. The demos use only the sample records bundled in their source.
+Open either HTML file in a current browser. No build step, external library, or account is required. The demos use only the sample records bundled in their source. The composition page includes an optional study panel and learner-controlled display settings; sample recall is illustrative, not instruction or assessment.
 
 ## Desktop companion
 

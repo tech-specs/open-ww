@@ -32,5 +32,5 @@ This authoring environment does not include Rust/Cargo, Linux WebKitGTK build he
 - [Tauri configuration reference](https://v2.tauri.app/reference/config/) — platform bundle target names and package fields.
 - [Tauri Debian distribution guide](https://v2.tauri.app/distribute/debian/) — WebKitGTK 4.1 runtime/build dependencies and baseline-build compatibility.
 - [Tauri Windows distribution guide](https://v2.tauri.app/distribute/windows-installer/) — MSI/NSIS installer and WebView2 behavior.
-- [Tauri 2.13 release notes](https://v2.tauri.app/blog/tauri-2.13/) — Rust 1.92 MSRV and current `pacman` bundle metadata support.
+- [Tauri 2.13 release notes](https://v2.tauri.app/blog/tauri-2.13/) — current `pacman` bundle metadata support. CI is pinned to Rust 1.97 because the resolved `cargo-platform` dependency in the first native runner build requires that compiler version.
 - [GitHub Actions secure-use guidance](https://docs.github.com/en/actions/reference/security/secure-use) — full-SHA action pinning and least privilege.

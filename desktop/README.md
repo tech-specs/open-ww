@@ -4,7 +4,7 @@ A responsive desktop shell for the multilingual composition prototype. The UI is
 
 ## Development
 
-Prerequisites: Rust 1.92 or later and platform Tauri prerequisites. On Linux install the WebKitGTK 4.1 development libraries and GTK 3 development files; on Windows install the MSVC C++ Build Tools and WebView2 runtime.
+Prerequisites: Rust 1.97 or later and platform Tauri prerequisites. On Linux install the WebKitGTK 4.1 development libraries and GTK 3 development files; on Windows install the MSVC C++ Build Tools and WebView2 runtime.
 
 From this directory:
 
@@ -27,4 +27,4 @@ Artifacts are placed under `src-tauri/target/release/bundle/`. The Arch target i
 
 ## Scope and language data
 
-This is an interaction prototype, not a morphology engine. The language picker and vocabulary are explicitly illustrative; no generated form is represented as a verified declension, translation, or grammatical analysis. User-added tokens stay in the current process only. Persistent project storage, structured source citations, licensed corpus ingestion, deterministic morphology, accessibility review, and language-specific editor modules remain future work.
+This is an interaction prototype, not a morphology engine. The language picker and vocabulary are explicitly illustrative; no generated form is represented as a verified declension, translation, or grammatical analysis. User-added tokens stay in the current process only. Learner display preferences and review timing are stored only in the local WebView profile; typed review answers are not saved. Practice uses illustrative sample glosses, not verified instruction. Persistent project storage, structured source citations, licensed corpus ingestion, deterministic morphology, accessibility conformance review, and language-specific editor modules remain future work. See [`../docs/learning-and-accessibility.md`](../docs/learning-and-accessibility.md) for evidence, privacy, and validation limits.

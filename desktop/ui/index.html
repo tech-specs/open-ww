@@ -14,13 +14,14 @@
       <a class="brand" href="#compose" aria-label="Open Words Workbench home"><span class="brand-mark">W</span><span class="brand-name">Open Words<small>Workbench</small></span></a>
       <nav class="nav">
         <button class="nav-item active" data-view="compose"><span>✎</span> Compose</button>
+        <button class="nav-item" data-view="study"><span>◷</span> Study</button>
         <button class="nav-item" data-view="lexicon"><span>⌕</span> Lexicon</button>
         <button class="nav-item" data-view="sources"><span>▤</span> Sources</button>
       </nav>
       <div class="rail-foot"><span class="offline-dot"></span> Offline workspace<br><small>Local prototype · 0.1</small></div>
     </aside>
     <main class="workbench">
-      <header class="topbar"><div><div class="eyebrow">LANGUAGE LAB / COMPOSITION</div><h1 id="view-title">Sentence builder</h1></div><div class="top-actions"><span class="saved"><span></span> Editing locally</span><button id="help-button" class="icon-button" aria-label="Help">?</button></div></header>
+      <header class="topbar"><div><div class="eyebrow">LANGUAGE LAB / COMPOSITION</div><h1 id="view-title">Sentence builder</h1></div><div class="top-actions"><span class="saved"><span></span> Editing locally</span><button class="icon-button" data-open-learning-settings type="button" aria-label="Display and study preferences">⚙</button><button id="help-button" class="icon-button" aria-label="Help">?</button></div></header>
       <section class="toolbar" aria-label="Composition controls"><label class="select-wrap">Language <select id="language"><option value="la">Latin · Classical</option><option value="grc">Greek · Attic</option><option value="hbo">Hebrew · Biblical</option><option value="arc">Aramaic · Imperial</option><option value="akk">Akkadian · Old Babylonian</option></select></label><span class="toolbar-divider"></span><label class="select-wrap">Workspace <select><option>Untitled study</option><option>New workspace…</option></select></label><div class="toolbar-spacer"></div><button id="reset-button" class="text-button">Reset draft</button></section>
       <div class="content-grid">
         <section class="editor-column" aria-label="Sentence composition editor">
@@ -39,10 +40,12 @@
           <div class="source-note"><span class="source-icon">i</span><p>Demo entries are labeled. Grammatical claims and citations must be supplied by a reviewed lexicon dataset before release.</p></div>
         </aside>
       </div>
+      <section id="study-view" class="reference-view" hidden aria-labelledby="study-title"><div class="eyebrow">LEARNING / SHORT PRACTICE</div><h2 id="study-title">Recall and review</h2><p>Try to recall a gloss, compare with the sample record, then choose when to review again. This round uses illustrative data and is not a verified language assessment.</p><div id="study-content"></div></section>
       <section id="reference-view" class="reference-view" hidden aria-live="polite"></section>
       <footer class="statusbar"><span><i class="status-dot"></i> Editor ready</span><span>UTF-8 · Unicode-aware input</span><span>Sources: demo labels only</span></footer>
     </main>
   </div>
+  <dialog id="learning-settings" class="learning-settings"><form method="dialog"><button class="icon-button close" aria-label="Close preferences">×</button><div class="eyebrow">YOUR CONTROLS / STORED ON THIS DEVICE</div><h2>Display and study preferences</h2><p>Choose interface options that work for you. These are not learner labels or diagnostic settings.</p><label class="preference-row"><input type="checkbox" data-learning-preference="focus"> Focus view (hide the word inspector)</label><label class="preference-row"><input type="checkbox" data-learning-preference="stepByStep"> Show step-by-step prompts</label><label class="preference-row"><input type="checkbox" data-learning-preference="largeText"> Larger interface text</label><label class="preference-row"><input type="checkbox" data-learning-preference="reducedMotion"> Reduce interface motion</label><label class="preference-row">Layout density <select data-learning-preference="density"><option value="comfortable">Comfortable</option><option value="compact">Compact</option></select></label><p class="privacy-note">Preferences and review timing stay in this browser or app profile. Review answers are not saved.</p><button class="primary-button">Done</button><button type="button" class="text-button" data-reset-learning-preferences>Reset preferences</button></form></dialog>
   <dialog id="help-dialog"><form method="dialog"><button class="icon-button close" aria-label="Close help">×</button><div class="eyebrow">WORKBENCH GUIDE</div><h2>Compose, inspect, compare</h2><p>Click a token to inspect its supplied metadata. Use the arrow controls to reorder it, or the × control to remove it. Add your own forms and notes at any time.</p><p>This first desktop prototype uses illustrative entries only. It does not infer declension, syntax, translation, or historical relationships.</p><button class="primary-button">Got it</button></form></dialog>
 </body>
 </html>

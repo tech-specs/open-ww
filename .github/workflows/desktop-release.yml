@@ -32,8 +32,8 @@ jobs:
           sudo apt-get install --yes build-essential curl wget file libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev patchelf libwebkit2gtk-4.1-dev libgtk-3-dev rpm
       - name: Install Rust toolchain
         run: |
-          rustup toolchain install 1.92.0 --profile minimal
-          rustup default 1.92.0
+          rustup toolchain install 1.97.0 --profile minimal
+          rustup default 1.97.0
       - name: Install Tauri CLI
         run: cargo install tauri-cli --version 2.13.1 --locked
       - name: Build platform packages
@@ -69,5 +69,17 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ github.ref_name }}
         run: |
+          set -euo pipefail
           mapfile -d '' -t assets < <(find release-assets -type f -print0 | sort -z)
-          gh release create "$RELEASE_TAG" "${assets[@]}" --draft --title "Open Words Workbench ${RELEASE_TAG#desktop-}" --notes "Desktop packages built from ${GITHUB_SHA}. Linux packages depend on system WebKitGTK 4.1; Windows packages use the WebView2 bootstrapper. Windows installers are unsigned until the repository has a verified code-signing certificate. Inspect SHA256SUMS.txt before installation."
+          title="Open Words Workbench ${RELEASE_TAG#desktop-}"
+          notes="Desktop packages built from ${GITHUB_SHA}. Linux packages depend on system WebKitGTK 4.1; Windows packages use the WebView2 bootstrapper. Windows installers are unsigned until the repository has a verified code-signing certificate. Inspect SHA256SUMS.txt before installation."
+          if gh release view "$RELEASE_TAG" --json isDraft --jq '.isDraft' >/tmp/release-draft-state 2>/dev/null; then
+            if [[ "$(cat /tmp/release-draft-state)" != "true" ]]; then
+              echo "Refusing to replace assets on a published release." >&2
+              exit 1
+            fi
+            gh release edit "$RELEASE_TAG" --draft --title "$title" --notes "$notes"
+            gh release upload "$RELEASE_TAG" "${assets[@]}" --clobber
+          else
+            gh release create "$RELEASE_TAG" "${assets[@]}" --draft --title "$title" --notes "$notes"
+          fi
