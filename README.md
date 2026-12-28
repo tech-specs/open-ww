@@ -16,11 +16,11 @@ An open-source, local-first prototype for Latin lookup and source-grounded study
 
 ## Run the prototypes
 
-Open either HTML file in a current browser. No build step, external library, or account is required. The demos use only the sample records bundled in their source. The composition page includes an optional study panel and learner-controlled display settings; sample recall is illustrative, not instruction or assessment.
+From the repository root, run `python3 -m http.server 8000 --bind 127.0.0.1` (Windows users can substitute `py` for `python3`). Open [lookup](http://127.0.0.1:8000/site/) or [composition and study](http://127.0.0.1:8000/site/composer-prototype.html). Serve the whole repository locally so the browser can load the shared modules under `desktop/ui`. Opening the composer directly from disk supports editing only. No build step, external library, or account is required. The demos use only the sample records bundled in their source. The composition page includes an optional study panel and learner-controlled display settings; sample recall is illustrative, not instruction or assessment.
 
 ## Desktop companion
 
-The Tauri desktop prototype has its own window and shares the same static interaction model. It builds Debian `.deb`, RPM `.rpm`, Arch `pacman` metadata, and Windows MSI/NSIS packages in GitHub Actions. Linux uses the system WebKitGTK 4.1 runtime; Windows uses WebView2. See [`desktop/README.md`](desktop/README.md) for developer setup and [`docs/desktop-distribution.md`](docs/desktop-distribution.md) for release constraints. Native packages are not yet built or signed.
+The Tauri desktop prototype has its own window and shares the same static interaction model. It builds Debian `.deb`, RPM `.rpm`, Arch `pacman` metadata, and Windows MSI/NSIS packages in GitHub Actions. Linux uses the system WebKitGTK 4.1 runtime; Windows uses WebView2. See [`desktop/README.md`](desktop/README.md) for developer setup and [`docs/desktop-distribution.md`](docs/desktop-distribution.md) for release constraints. Linux and Windows CI builds have succeeded. Installation, launch and signing remain unverified.
 
 ## Scope and data
 

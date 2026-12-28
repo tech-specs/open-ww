@@ -36,7 +36,7 @@ export function readPreferences(storage) {
 }
 
 export function writePreferences(preferences, storage) {
-  const safe = { ...DEFAULT_PREFERENCES, ...preferences };
+  const safe = Object.fromEntries(Object.keys(DEFAULT_PREFERENCES).map(key => [key, preferences[key] ?? DEFAULT_PREFERENCES[key]]));
   safe.focus = safe.focus === true;
   safe.stepByStep = safe.stepByStep !== false;
   safe.largeText = safe.largeText === true;
@@ -74,13 +74,23 @@ export function recordReview(entryId, rating, { now = Date.now(), storage } = {}
   if (typeof entryId !== 'string' || !entryId) throw new TypeError('entryId must be a non-empty string');
   if (!['remembered', 'review-sooner'].includes(rating)) throw new TypeError('Unsupported review rating');
   const state = readReviewState(storage);
-  const previous = state[entryId] || { stage: 0, reviews: 0 };
+  const saved = state[entryId];
+  const previous = {
+    stage: Number.isInteger(saved?.stage) && saved.stage >= 0 ? saved.stage : 0,
+    reviews: Number.isSafeInteger(saved?.reviews) && saved.reviews >= 0 ? saved.reviews : 0
+  };
   const stage = rating === 'remembered' ? Math.min(REVIEW_DAYS.length, (previous.stage || 0) + 1) : 0;
   const dueAt = rating === 'remembered' ? now + REVIEW_DAYS[stage - 1] * DAY_MS : now;
   const record = { stage, reviews: (previous.reviews || 0) + 1, lastRating: rating, dueAt };
   state[entryId] = record;
-  try { resolveStorage(storage)?.setItem(REVIEW_KEY, JSON.stringify(state)); } catch { /* The round still works without persistence. */ }
-  return record;
+  try {
+    const target = resolveStorage(storage);
+    if (target) {
+      target.setItem(REVIEW_KEY, JSON.stringify(state));
+      return { ...record, persisted: true };
+    }
+  } catch { /* The learner can continue without storage. */ }
+  return { ...record, persisted: false };
 }
 
 export function normalizeStudyText(value) {
@@ -141,7 +151,7 @@ export function mountReviewWidget(root, getEntries, getLanguage = () => 'Languag
   const term = make('bdi', 'learning-term');
   label.append(' ', term, '?');
   const input = document.createElement('input');
-  input.type = 'text'; input.autocomplete = 'off'; input.name = 'recall-answer'; input.setAttribute('aria-label', 'Your remembered sample gloss');
+  input.type = 'text'; input.autocomplete = 'off'; input.id = 'recall-answer'; label.htmlFor = input.id;
   const check = make('button', 'small-button', 'Compare with sample text'); check.type = 'submit';
   const reveal = make('button', 'text-button', 'Reveal sample gloss'); reveal.type = 'button';
   const feedback = make('p', 'learning-feedback'); feedback.setAttribute('role', 'status'); feedback.setAttribute('aria-live', 'polite');
@@ -171,9 +181,11 @@ export function mountReviewWidget(root, getEntries, getLanguage = () => 'Languag
     current = queue[position];
     if (!current) {
       card.hidden = true;
-      status.textContent = `Round finished. ${sessionReviewed} review ${sessionReviewed === 1 ? 'choice was' : 'choices were'} saved on this device. No answer text or score was saved.`;
+      status.textContent = `Round finished. ${sessionReviewed} review ${sessionReviewed === 1 ? 'choice was' : 'choices were'} made. No answer text or score was saved.`;
       start.textContent = 'Start another round';
+      input.value = '';
       start.hidden = false;
+      start.focus();
       updateSummary();
       return;
     }
@@ -201,6 +213,7 @@ export function mountReviewWidget(root, getEntries, getLanguage = () => 'Languag
         : `Your wording differs from this sample record. Sample gloss: ${current.gloss}. This is not a judgment about your ability.`;
     rating.hidden = false;
     hasResponse = true;
+    remembered.focus();
   };
   form.addEventListener('submit', event => {
     event.preventDefault();
@@ -210,11 +223,14 @@ export function mountReviewWidget(root, getEntries, getLanguage = () => 'Languag
   reveal.addEventListener('click', () => showEvidence(null));
   const rate = ratingValue => {
     if (!current || !hasResponse) return;
-    recordReview(current.id, ratingValue);
+    hasResponse = false;
+    const { persisted } = recordReview(current.id, ratingValue);
+    updateSummary();
     sessionReviewed += 1;
     rating.hidden = true;
     next.hidden = false;
-    feedback.textContent = 'Review preference saved on this device. Your response text was not saved.';
+    feedback.textContent = persisted ? 'Review timing saved locally.' : 'Storage unavailable. Review timing could not be saved.';
+    next.focus();
   };
   remembered.addEventListener('click', () => rate('remembered'));
   sooner.addEventListener('click', () => rate('review-sooner'));
@@ -228,10 +244,24 @@ export function mountReviewWidget(root, getEntries, getLanguage = () => 'Languag
       status.textContent = available.length ? 'No sample entries are due yet. Come back when the next review is due.' : 'No practice entries are available in this language preview.';
       return;
     }
-    status.textContent = `A short review in ${getLanguage()}. Skip or stop whenever you like.`;
+    status.textContent = `A short review in ${getLanguage()}. Compare or reveal each sample gloss.`;
     start.hidden = true;
     showCard();
   });
-  updateSummary();
-  return { refresh: updateSummary };
+  let context = '';
+  function refresh() {
+    const signature = JSON.stringify([getLanguage(), entries().map(item => item.id).sort()]);
+    if (signature !== context) {
+      context = signature;
+      queue = [];
+      current = null;
+      input.value = feedback.textContent = status.textContent = term.textContent = '';
+      card.hidden = true;
+      start.hidden = false;
+      start.textContent = 'Start a small review';
+    }
+    updateSummary();
+  }
+  refresh();
+  return { refresh };
 }

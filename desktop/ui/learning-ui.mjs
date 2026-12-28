@@ -10,8 +10,9 @@ if (panel && toggle) {
     if (!panel.hidden) panel.querySelector('button')?.focus();
   });
 }
-mountReviewWidget(
+const widget = mountReviewWidget(
   document.querySelector('#web-learning-widget'),
   () => window.openWWStudyData?.() ?? [],
   () => 'Latin · illustrative prototype'
 );
+window.addEventListener('compositionchange', widget.refresh);
