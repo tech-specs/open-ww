@@ -12,7 +12,7 @@ pkgdesc='Offline Latin dictionary and writing desk'
 arch=('x86_64')
 url='https://github.com/tech-specs/open-ww'
 license=('GPL-2.0-only')
-depends=('webkit2gtk-4.1' 'gtk3' 'xdotool')
+depends=('webkit2gtk-4.1' 'gtk3')
 options=('!strip' '!debug')
 source=('image.tar.gz')
 package() {

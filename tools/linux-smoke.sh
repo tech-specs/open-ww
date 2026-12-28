@@ -7,6 +7,13 @@ deb=$(realpath "$bundle"/deb/*.deb)
 pkg=$(dpkg-deb -f "$deb" Package)
 sudo apt-get install -y "$deb"
 test -x /usr/bin/open-ww
+# xdotool is a CI window probe only. Do not silently rely on it at runtime.
+readelf -d /usr/bin/open-ww >dist/linux-dynamic.txt
+grep NEEDED dist/linux-dynamic.txt
+if grep -Fq 'libxdo.so' dist/linux-dynamic.txt; then
+  echo "Review X11 runtime dependencies before packaging" >&2
+  exit 1
+fi
 xvfb-run -a dbus-run-session -- bash -eu -c '
   open-ww &
   pid=$!
