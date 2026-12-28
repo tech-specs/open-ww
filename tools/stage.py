@@ -19,11 +19,13 @@ targets = {"Linux": ["deb/*.deb", "rpm/*.rpm"], "Windows": ["msi/*.msi", "nsis/*
            "macOS": ["dmg/*.dmg"]}
 for pattern in targets[platform]:
     asset = one(pattern)
-    copyfile(asset, out / asset.name.replace(" ", "-"))
+    names = {".deb":"Open-WW-Linux-amd64.deb", ".rpm":"Open-WW-Linux-x86_64.rpm",
+             ".msi":"Open-WW-Windows-x64.msi", ".exe":"Open-WW-Windows-x64.exe", ".dmg":"Open-WW-macOS-arm64.dmg"}
+    copyfile(asset, out / names[asset.suffix])
 if platform == "Linux":
     with ZipFile(out / "Open-WW-Arch-build-kit.zip", "w", ZIP_DEFLATED) as kit:
         for pattern in ["pacman/PKGBUILD", "pacman/.SRCINFO", "pacman/*.tar.gz"]:
             asset = one(pattern)
             kit.write(asset, asset.name)
     copyfile("dist/Open-WW.html", out / "Open-WW.html")
-    copyfile("LICENSE", out / "LICENSE.txt")
+    copyfile("dist/LICENSES.txt", out / "LICENSE.txt")

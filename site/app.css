@@ -43,7 +43,13 @@ button.primary,.primary-button{background:var(--green);color:white;border-color:
 button.primary:hover,.primary-button:hover{background:#113831}
 :focus-visible{outline:3px solid #b24909;outline-offset:3px;box-shadow:0 0 0 3px white}
 header :focus-visible{outline-color:#ffdb91;box-shadow:none}
-main:focus{outline:0}
+main:focus-visible{outline:3px solid #10594e;outline-offset:3px}
+@media(forced-colors:active){main:focus-visible{outline-color:Highlight}}
+#tour{border-left:5px solid var(--green);margin:0 0 1rem}
+#tour h2{font-size:1.35em}
+#coverage-list dt{font-weight:700}
+#coverage-list dd{margin:0 0 .75rem}
+#settings-intro{color:var(--green)}
 .muted,footer,.learning-summary,.learning-status,.hint{color:#425e55;font-size:.94em}
 .paper,dialog{background:var(--paper);border:1px solid var(--edge);border-radius:.9rem;padding:var(--gap);margin:1rem 0;overflow-wrap:anywhere;min-width:0}
 .paper>:first-child{margin-top:0}
@@ -90,3 +96,5 @@ label,select{max-width:100%}
 @media(forced-colors:active){
  [aria-pressed=true],[aria-current=page]{outline:3px double Highlight}
 }
+.download{display:inline-block;color:white;background:#10594e;border-radius:.5em;padding:.8rem 1.2rem;font-weight:650}
+header .row .row{padding:0}

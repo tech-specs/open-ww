@@ -13,11 +13,16 @@
 <header><div class="row wrap">
   <a class="brand" href="#lookup"><svg aria-hidden="true" width="38" height="38" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 12Q12 6 3 9V31Q11 28 20 34Q29 28 37 31V9Q27 6 20 12V34M8 15L15 17M8 21L15 23M32 15L25 17M32 21L25 23"/></svg>Open WW</a>
   <nav aria-label="Workspace"><a href="#lookup">Dictionary</a><a href="#compose">Compose</a><a href="#study">Practice</a><a href="#sources">Sources</a></nav>
-  <button data-open-learning-settings>Preferences</button>
+  <div class="row"><button id="start-tour" aria-controls="tour" aria-expanded="false">Quick tour</button>
+  <button data-open-learning-settings>Preferences</button></div>
 </div></header>
 <main id="main" class="wrap" tabindex="-1">
 <p id="boot" role="alert">Loading the Latin dictionary… If this message stays here, open the complete Open-WW.html download. Source checkouts need the dictionary build described in README.md.</p>
 <p id="message" role="status"></p>
+<aside id="tour" class="paper" hidden aria-labelledby="tour-title">
+<h2 id="tour-title" tabindex="-1"></h2><p id="tour-copy"></p>
+<div class="row"><button id="previous">Back</button><button id="advance" class="primary">Next</button>
+<button id="stop-tour">End tour</button></div></aside>
 <section id="lookup" hidden>
   <div class="hero">
     <div class="eyebrow">Latin dictionary</div>
@@ -40,7 +45,13 @@
   <details class="hint"><summary>How do I read these results?</summary>
   <p>Start with <i lang="la">puellae</i>. Its dictionary form is <i lang="la">puella</i> (girl). The same spelling can mean “of the girl” or “to the girl”, or refer to more than one girl. The surrounding sentence helps you decide.</p>
   <p>Open the declension to compare endings. Choose a form to add it to your draft. Under Compose, select any word to see details and move it earlier or later.</p></details>
-  <h2 id="count"  aria-live="polite"></h2><div id="results"></div>
+  <details><summary>Latin grammar at a glance</summary>
+    <p><strong>Case</strong> gives clues about a noun’s role. The nominative often marks a subject, the accusative a direct object, the genitive a relationship such as possession, the dative a recipient, the ablative means or separation, and the vocative direct address.</p>
+    <p><strong>Number</strong> tells you whether a form is singular or plural. <strong>Person</strong> distinguishes the speaker, the listener and someone or something else.</p>
+    <p><strong>Tense</strong> helps place an action in time. Compare <i lang="la">amat</i> (loves), <i lang="la">amābat</i> (was loving), and <i lang="la">amāvit</i> (loved or has loved). An infinitive such as <i lang="la">amāre</i> means “to love”.</p>
+    <p>These are starting points. Context can change the interpretation. <a href="https://dcc.dickinson.edu/grammar/latin/category-search?field_gl_section_number_value=184" target="_blank" rel="noreferrer">See Allen and Greenough §184</a>.</p>
+  </details>
+  <h2 id="count"   aria-live="polite"></h2><div id="results"></div>
 </section>
 <section id="compose" hidden>
   <div class="eyebrow">Sentence &amp; paragraph editor</div><h1>Compose</h1>
@@ -73,16 +84,17 @@
 <p id="coverage"></p>
 <p>English search matches text inside dictionary definitions, including historical language and sensitive vocabulary. A stem is part of a word. Some records only have a stem available. Continuation lines may appear separately.</p>
 <p>Latin search uses common noun endings, positive adjectives, selected regular active indicatives and present active infinitives and unchanged words such as conjunctions. The tables show possible forms. Context, exceptions, clitics, irregular verbs and historical variants need further review. The editor does not judge sentences.</p>
-<p>The first declension and present tense teaching examples use editorial vowel marks. All other Latin candidates lack vowel length. Exact means the spelling shown here, ignoring case. Attic Greek, Biblical Hebrew, Aramaic and Old Babylonian Akkadian have small illustrative practice sets. Eight further languages support writing and export only. No automatic analysis is available outside Latin.</p>
+<p>The first declension and selected verb examples use editorial vowel marks. All other Latin candidates lack vowel length. Exact means the spelling shown here, ignoring case. Attic Greek, Biblical Hebrew, Aramaic and Old Babylonian Akkadian have small illustrative practice sets. Eight further languages support writing and export only. No automatic analysis is available outside Latin.</p>
+<h2>Which languages can I use?</h2><dl id="coverage-list"></dl>
 <h2>Where does my work go?</h2>
 <p>One document, review timing and settings can persist in this browser or app profile. Anyone sharing the profile can see them. No account, analytics or paid service is required. Typed recall answers are never saved by the app. Export a copy before clearing data or moving files.</p>
 <p>The hosted edition can check for updates online. Reference links open external sites. The portable file works offline. For shared devices delete your data when finished.</p>
 <button id="erase">Clear local work and settings</button>
-<h2>Attribution</h2><p>Open WW 0.2.0 preview · GPL-2.0-only. Latin data from William Whitaker’s WORDS. Grammar references open Dickinson College Commentaries, Allen and Greenough.</p>
+<h2>Attribution</h2><p>Open WW 0.2.0 beta 1 · GPL-2.0-only. Latin data from William Whitaker’s WORDS. Grammar references open Dickinson College Commentaries, Allen and Greenough.</p>
 <p id="revision"></p><pre id="notice"></pre><details><summary>Software license</summary><pre id="license"></pre></details>
 </article></section>
 </main>
-<footer class="wrap row"><span>Open WW · 0.2 preview</span><span id="offline"></span><a href="#sources">Coverage and privacy</a></footer>
+<footer class="wrap row"><span>Open WW · 0.2.0 beta 1</span><span id="offline"></span><a href="#sources">Coverage and privacy</a></footer>
 <dialog id="word-editor" aria-labelledby="edit-label">
 <form id="apply-edit">
 <h2 id="edit-label">Edit word</h2>
@@ -92,6 +104,11 @@
 </form></dialog>
 <dialog id="learning-settings"  aria-labelledby="settings-title"><form method="dialog">
 <h2 id="settings-title">Display and study</h2>
+<p id="settings-intro">Choose a starting point or change any option below. Changes apply immediately.</p>
+<div class="row">
+<button type="button" id="reading-preset">Roomier reading</button>
+<button type="button" id="quiet-preset">Fewer distractions</button>
+</div>
 <label><input type="checkbox" data-learning-preference="focus"> Focus view · hide extra instructions and artwork</label>
 <label><input type="checkbox" data-learning-preference="stepByStep"> Show step-by-step guidance</label>
 <label><input type="checkbox" data-learning-preference="largeText"> Larger text</label>

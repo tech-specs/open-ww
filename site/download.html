@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Download Open WW · 0.2.0 beta 1</title>
+<link rel="stylesheet" href="app.css">
+<header><div class="wrap row"><a class="brand" href="./index.html">Open WW</a><a href="./index.html">Study online</a></div></header>
+<main class="wrap">
+  <div class="hero">
+    <div class="eyebrow">Open WW · 0.2.0 beta 1</div><h1>Take your study desk offline</h1>
+    <p>Save one file, then open it in a desktop browser. You can disconnect before your first lookup.</p>
+    <p><a class="download" href="https://github.com/tech-specs/open-ww/releases/download/v0.2.0-beta.1/Open-WW.html">Download Open-WW.html</a></p>
+    <p>Start with Quick tour. Save a JSON copy of your draft before moving or replacing the file.</p>
+  </div>
+  <h2>Desktop packages</h2>
+  <p>These builds lack verified publisher signatures and Apple notarization. If your system blocks an installer, use the browser file above. Keep your security settings on.</p>
+  <div class="paper">
+    <label>Show packages for <select id="platform">
+      <option value="">All systems</option><option value="windows">Windows</option><option value="mac">macOS</option><option value="linux">Linux</option>
+    </select></label>
+    <p id="hint" class="muted"></p>
+    <ul id="builds">
+      <li data-os="windows"><a href="https://github.com/tech-specs/open-ww/releases/download/v0.2.0-beta.1/Open-WW-Windows-x64.exe">Windows x64 installer</a> · WebView2 may require internet access.</li>
+      <li data-os="windows"><a href="https://github.com/tech-specs/open-ww/releases/download/v0.2.0-beta.1/Open-WW-Windows-x64.msi">Windows x64 MSI</a> · for managed installation</li>
+      <li data-os="mac"><a href="https://github.com/tech-specs/open-ww/releases/download/v0.2.0-beta.1/Open-WW-macOS-arm64.dmg">macOS disk image</a> · Apple silicon only</li>
+      <li data-os="linux"><a href="https://github.com/tech-specs/open-ww/releases/download/v0.2.0-beta.1/Open-WW-Linux-amd64.deb">Debian or Ubuntu x64</a> · WebKitGTK 4.1</li>
+      <li data-os="linux"><a href="https://github.com/tech-specs/open-ww/releases/download/v0.2.0-beta.1/Open-WW-Linux-x86_64.rpm">Fedora x64</a> · WebKitGTK 4.1</li>
+      <li data-os="linux"><a href="https://github.com/tech-specs/open-ww/releases/download/v0.2.0-beta.1/open-ww-0.2.0beta1-1-x86_64.pkg.tar.zst">Arch Linux x64</a> · pacman package</li>
+    </ul>
+  </div>
+  <p><a href="https://github.com/tech-specs/open-ww/releases/tag/v0.2.0-beta.1">Release notes, source and checksums</a></p>
+</main>
+<script src="download.js"></script>
+</html>

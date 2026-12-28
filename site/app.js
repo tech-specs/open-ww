@@ -47,6 +47,13 @@ if (globalThis.Words) {
     $('language').add(new Option(label,lang));
   }
   $('deck').add(new Option('My draft · recognized examples','draft'));
+  for(const [name,ids] of [
+    ['Dictionary, writing and practice',['la']],
+    ['Writing and sample practice',['grc','hbo','arc','akk']],
+    ['Writing and export only',Object.keys(sets).filter(id=>sets[id][1].length===0)]
+  ]) {
+    $('coverage-list').append(make('dt',name),make('dd',ids.map(id=>Words.profiles[id]).join(', ')));
+  }
   const storageKey='open-ww.document.v1';
   const blank=()=>({schema:1,title:'Untitled',sentences:[{words:[],note:''}]});
   let doc=blank(), active=0, selected=0, historyBack=[], historyAhead=[], blocked=false;
@@ -350,6 +357,7 @@ if (globalThis.Words) {
     e.preventDefault();
     if(insert($('word').value,$('language').value,$('note').value)){
       $('word').value=$('note').value='';
+      palette();
       $('word').focus();
     }
   };
@@ -394,20 +402,55 @@ if (globalThis.Words) {
       else a.removeAttribute('aria-current');
     });
     if(view==='study') study.refresh();
-    $('main').focus();
+    if(!$('tour').hidden && tour[step][0]!==view) stopTour();
+    ($('tour').hidden?$('main'):$('tour-title')).focus();
     window.scrollTo(0,0);
   }
   $('coverage').textContent=wwData.rows.length.toLocaleString('en')+' dictionary rows · '+wwData.rules.length+' selected inflection rules · four teaching tables. This preview does not reproduce the complete WORDS analyzer.';
   $('revision').append(link('View data revision '+wwData.rev.slice(0,8),root+'README.md'));
   $('notice').textContent=wwData.notice;
   $('license').textContent=wwData.license;
-  mountPreferences(document);
+  const preferences=mountPreferences(document);
+  $('reading-preset').onclick=()=>preferences.change({largeText:true,density:'comfortable'});
+  $('quiet-preset').onclick=()=>preferences.change({focus:true,reducedMotion:true});
+  const tour=[
+    ['lookup','Compare readings','Try puellae below. Four possible readings share that spelling. Choose puellā to see how a long final vowel changes the result.'],
+    ['compose','Build a sentence','Select a word and use Earlier or Later to change its position. Undo reverses an edit. Save a copy creates a file you can reopen.'],
+    ['study','Recall a meaning','Choose Start practice. Try one meaning or reveal the answer. You decide when to review.'],
+    ['sources','Know the limits','Check language coverage and sources here. Open Preferences at any time to enlarge text or reduce distractions.']
+  ];
+  let step=0;
+  function stopTour(){
+    $('tour').hidden=true;
+    $('start-tour').setAttribute('aria-expanded','false');
+    $('start-tour').focus();
+  }
+  function tourStep(index){
+    if(index===tour.length){stopTour();return;}
+    step=index;
+    const [view,heading,copy]=tour[index];
+    $('tour-title').textContent=(index+1)+' of '+tour.length+' · '+heading;
+    $('tour-copy').textContent=copy;
+    $('previous').disabled=index===0;
+    $('advance').textContent=index===tour.length-1?'Finish':'Next';
+    $('tour').hidden=false;
+    $('start-tour').setAttribute('aria-expanded','true');
+    if(location.hash==='#'+view) $('tour-title').focus();
+    else location.hash=view;
+  }
+  $('start-tour').onclick=()=>tourStep(0);
+  $('advance').onclick=()=>tourStep(step+1);
+  $('previous').onclick=()=>tourStep(step-1);
+  $('stop-tour').onclick=stopTour;
   samples();search();draw();palette();navigate();
   $('boot').hidden=true;
   window.addEventListener('hashchange',navigate);
   if(document.documentElement.dataset.portable || location.protocol==='file:') $('offline').textContent='Offline file';
-  else if('serviceWorker' in navigator && !location.hostname.endsWith('tauri.localhost') &&
-    (location.protocol==='https:' || ['localhost','127.0.0.1'].includes(location.hostname))) {
+  else if(location.protocol==='tauri:' || location.hostname.endsWith('tauri.localhost')) {
+    $('offline').textContent='Installed locally';
+  } else if('serviceWorker' in navigator &&
+    (location.protocol==='https:' || (location.protocol==='http:' && ['localhost','127.0.0.1'].includes(location.hostname)))) {
+    document.querySelector('footer').append(link('Download for offline use','./download.html'));
     navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{
       $('offline').textContent='Offline copy ready';
     }).catch(()=>{$('offline').textContent='Offline copy unavailable. Keep the portable file.';});

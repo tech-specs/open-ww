@@ -1,9 +1,14 @@
 name: Desktop package build
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - 'releases/0.2.0-beta.1.md'
   pull_request:
     paths:
       - 'desktop/**'
+      - 'releases/**'
       - 'site/**'
       - 'tools/**'
       - 'tests/**'
@@ -68,21 +73,39 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install --yes build-essential curl wget file libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev patchelf libwebkit2gtk-4.1-dev libgtk-3-dev rpm
+          sudo apt-get install --yes build-essential curl wget file libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev patchelf xvfb xdotool dbus-x11 libwebkit2gtk-4.1-dev libgtk-3-dev rpm
       - name: Install Rust toolchain
         run: |
           rustup toolchain install 1.97.0 --profile minimal
           rustup default 1.97.0
       - name: Install Tauri CLI
-        run: cargo install tauri-cli --version 2.13.1 --locked
+        run: npm ci --ignore-scripts --prefix tools/cli
       - name: Build platform packages
         working-directory: desktop
-        run: cargo tauri build --bundles ${{ matrix.bundles }}
+        run: node ../tools/cli/node_modules/@tauri-apps/cli/tauri.js build --bundles ${{ matrix.bundles }}
+      - name: Install, open and remove Linux package
+        if: runner.os == 'Linux'
+        run: bash tools/linux-smoke.sh
+      - name: Build and inspect Arch package
+        if: runner.os == 'Linux'
+        run: bash tools/arch.sh
+      - name: Check Windows installer and window
+        if: runner.os == 'Windows'
+        run: ./tools/windows-smoke.ps1
+      - name: Mount and check macOS app
+        if: runner.os == 'macOS'
+        run: bash tools/mac-smoke.sh
       - name: Check lockfile and select distributable files
         shell: bash
         run: |
           git diff --exit-code -- desktop/src-tauri/Cargo.lock
           python3 tools/stage.py ${{ matrix.platform }}
+      - name: Collect source, licenses and site
+        if: runner.os == 'Linux'
+        run: |
+          cp dist/arch/*.pkg.tar.zst release-assets/
+          (cd site && zip -q -r ../release-assets/Open-WW-web.zip .)
+          python3 tools/source.py
       - name: Upload build artifacts
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
@@ -90,3 +113,24 @@ jobs:
           path: release-assets/
           if-no-files-found: error
           retention-days: 7
+
+  publish-beta:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'tech-specs/open-ww'
+    needs: [portable, build]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53
+        with:
+          pattern: open-ww-*
+          path: release-assets
+          merge-multiple: true
+      - name: Verify and publish this beta
+        env:
+          GH_REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+        run: bash tools/release.sh

@@ -4,7 +4,7 @@
   "version": "0.2.0",
   "identifier": "org.openww.workbench",
   "build": {
-    "frontendDist": "../../site"
+    "frontendDist": "../../dist/blank"
   },
   "app": {
     "windows": [
@@ -14,7 +14,8 @@
         "height": 820,
         "minWidth": 360,
         "minHeight": 560,
-        "resizable": true
+        "resizable": true,
+        "create": false
       }
     ],
     "security": {
@@ -34,8 +35,8 @@
     "shortDescription": "A multilingual composition workbench",
     "longDescription": "An offline-first workspace for exploring words, morphology, sentence composition, and source evidence across historical languages.",
     "publisher": "open-ww contributors",
-    "license": "GPL-2.0-only",
-    "licenseFile": "../../LICENSE",
+    "license": "MIT AND GPL-2.0-only",
+    "licenseFile": "../../dist/LICENSES.txt",
     "icon": [
       "icons/icon.png",
       "icons/icon.icns",
@@ -69,6 +70,18 @@
         "displayLanguageSelector": false,
         "installerIcon": "icons/icon.ico"
       }
+    },
+    "resources": {
+      "../../site/index.html": "study/index.html",
+      "../../site/app.css": "study/app.css",
+      "../../site/words.js": "study/words.js",
+      "../../site/learning.js": "study/learning.js",
+      "../../site/engine.js": "study/engine.js",
+      "../../site/app.js": "study/app.js",
+      "../../site/manifest.webmanifest": "study/manifest.webmanifest",
+      "../../site/icon.png": "study/icon.png",
+      "../../site/icon-192.png": "study/icon-192.png",
+      "../../dist/LICENSES.txt": "LICENSES.txt"
     }
   }
 }

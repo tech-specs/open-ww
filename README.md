@@ -4,7 +4,7 @@ Look up a Latin form, compare possible meanings, and build a reading draft. Open
 
 ## Start here
 
-1. Save **Open-WW.html** from the preview delivery. For repository reviewers, a successful [package workflow](https://github.com/tech-specs/open-ww/actions/workflows/desktop-ci.yml) also provides **Open-WW-portable** under Artifacts for seven days. Unzip that download first. The source code ZIP requires a build.
+1. Download **[Open-WW.html](https://github.com/tech-specs/open-ww/releases/download/v0.2.0-beta.1/Open-WW.html)** or choose a [desktop package](https://github.com/tech-specs/open-ww/releases/tag/v0.2.0-beta.1). Use the HTML file if unsure. Start with **Quick tour** and adjust **Preferences** as needed.
 2. Double-click the HTML file and open it in a recent desktop browser with JavaScript enabled. Keep the file on your computer. Lookup, composition and practice work offline. External references need a connection.
 3. Try **puellae**. Four readings share this spelling. Compare **puellā**, then open **Explore declension** and choose a form.
 4. In **Compose**, select a word. Use **Earlier**, **Later**, or **Edit word**. Choose **Add sentence** to continue. **Practice** offers short recall rounds. **Preferences** changes text size, guidance, spacing and distractions.
@@ -12,15 +12,22 @@ Look up a Latin form, compare possible meanings, and build a reading draft. Open
 
 If the page stays on the loading message, confirm you opened the complete download, not a source file or a preview inside another app. If saving pauses, save a JSON copy before closing. On a shared device, clear local work in **Sources** when finished and manage downloaded files separately.
 
+## Troubleshooting
+
+- **My download is a ZIP.** Return to the release and choose Open-WW.html. The automatic source archives are for developers.
+- **An unfamiliar script appears as squares.** Install a system font that covers that script. Your original text stays in the JSON file.
+- **I need to restore a draft.** Select Compose, then Open a copy. Choose the JSON backup. Plain text exports do not store notes or language labels.
+- **My device is shared.** Back up the draft, close other tabs and clear local work under Sources. Remove any downloaded files separately.
+
 ## Scope
 
-Latin uses 39,335 original dictionary rows, 400 selected inflection rules and four teaching tables. Counts include continuation rows. Results are candidates and can be incomplete or incorrect. Check context and sources. Historical definitions may include sensitive vocabulary. English search looks inside definitions. The editor accepts text in [13 language profiles](docs/roadmap.md) with different levels of support.
+Latin uses 39,335 original dictionary rows, 401 selected inflection rules and four teaching tables. Counts include continuation rows. Results are candidates and can be incomplete or incorrect. Check context and sources. Historical definitions may include sensitive vocabulary. English search looks inside definitions. The editor accepts text in [13 language profiles](docs/roadmap.md) with different levels of support.
 
-The browser file is the first choice for this preview. [Native packages](docs/desktop-distribution.md) are engineering targets pending platform verification. No public installer release is implied.
+The browser file is the first choice for this preview. [Native packages](docs/desktop-distribution.md) are beta builds without verified publisher signatures or Apple notarization. Do not disable security warnings. Windows requires WebView2, Linux needs WebKitGTK 4.1, and the Mac image targets Apple silicon.
 
 ## Build from source
 
-Use Python 3.10+, curl and Node 22+ in the repository root. Run these commands in a POSIX shell. The first build fetches three checksum-pinned source files. On Windows, use Git Bash with Python available as python3, or run the build with py -3 and use node --test for unit tests.
+Use Python 3.10+, curl and Node 22+ in the repository root. Run these commands in a POSIX shell. The first build fetches three checksum-pinned data files unless you use the release asset Open-WW-source.zip, which includes them. On Windows, use Git Bash with Python available as python3, or run the build with py -3 and use node --test for unit tests.
 
 ```sh
 python3 tools/build.py
@@ -29,4 +36,4 @@ node --test tests/*.test.mjs
 
 Open `dist/Open-WW.html`. For the hosted edition run `python3 -m http.server 8000 --bind 127.0.0.1 --directory site` and visit [the local app](http://127.0.0.1:8000/). Wait for “Offline copy ready” before going offline. Deploy only the built site directory over HTTPS. Do not expose your source cache.
 
-[Implementation status](docs/project-status.md) · [Plan and language priorities](docs/roadmap.md) · [Data and notices](docs/data-provenance.md) · [Accessibility](docs/learning-and-accessibility.md) · [Privacy](PRIVACY.md) · [Security](SECURITY.md) · [GPL v2](LICENSE)
+[Implementation status](docs/project-status.md) · [Plan and language priorities](docs/roadmap.md) · [Data and notices](docs/data-provenance.md) · [Accessibility](docs/learning-and-accessibility.md) · [Privacy](PRIVACY.md) · [Security](SECURITY.md) · [Study app license](LICENSE) · [Native reader license](desktop/src-tauri/LICENSE-MIT)

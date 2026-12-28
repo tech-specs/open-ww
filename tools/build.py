@@ -45,7 +45,9 @@ for line, raw in enumerate(source("INFLECTS.LAT"), 1):
         continue
     # Deliberately narrow subset. Common endings, six noun cases, positive
     # adjectives and selected indicative and infinitive forms of regular verbs.
-    if fields[-2:] != ["X", "A"] or fields[3] == "LOC":
+    # Third-declension i-stems also allow -es in the accusative plural.
+    i_stem_plural = line == 343 and fields[:6] == ["N", "3", "3", "ACC", "P", "C"]
+    if (fields[-2:] != ["X", "A"] and not i_stem_plural) or fields[3] == "LOC":
         continue
     part, group, variant = fields[:3]
     end = {"N": 6, "ADJ": 7, "V": 8}[part]
@@ -84,7 +86,7 @@ png = (icons / "icon.png").read_bytes()
 # Single 512 px PNG representation for the macOS bundle.
 (icons / "icon.icns").write_bytes(struct.pack(">4sI4sI", b"icns", len(png)+16, b"ic09", len(png)+8) + png)
 files = ["index.html", "app.css", "words.js", "engine.js", "learning.js", "app.js",
-         "manifest.webmanifest", "icon.png", "icon-192.png"]
+         "manifest.webmanifest", "icon.png", "icon-192.png", "download.html", "download.js"]
 template = (root / "tools/sw.js").read_bytes()
 digest = hashlib.sha256(template)
 for name in files:
@@ -92,3 +94,15 @@ for name in files:
     digest.update((site / name).read_bytes())
 worker = template.decode().replace("__REVISION__", digest.hexdigest()).replace("__FILES__", json.dumps(files))
 (site / "sw.js").write_bytes(worker.encode())
+
+# The native viewer and the independently runnable site are separate files.
+(out / "blank").mkdir(exist_ok=True)
+(out / "blank/index.html").write_text("<!doctype html><title>Local reader</title>", encoding="utf8")
+licenses = [
+    "Open WW study site (study/): GPL-2.0-only",
+    "Local web document viewer (reader.rs): MIT",
+    (root / "desktop/src-tauri/LICENSE-MIT").read_text(encoding="utf8"),
+    (root / "LICENSE").read_text(encoding="utf8"),
+    notice,
+]
+(out / "LICENSES.txt").write_bytes("\n\n".join(licenses).encode())
