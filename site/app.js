@@ -446,8 +446,10 @@ if (globalThis.Words) {
   $('boot').hidden=true;
   window.addEventListener('hashchange',navigate);
   if(document.documentElement.dataset.portable || location.protocol==='file:') $('offline').textContent='Offline file';
-  else if('serviceWorker' in navigator && !location.hostname.endsWith('tauri.localhost') &&
-    (location.protocol==='https:' || ['localhost','127.0.0.1'].includes(location.hostname))) {
+  else if(location.protocol==='tauri:' || location.hostname.endsWith('tauri.localhost')) {
+    $('offline').textContent='Installed locally';
+  } else if('serviceWorker' in navigator &&
+    (location.protocol==='https:' || (location.protocol==='http:' && ['localhost','127.0.0.1'].includes(location.hostname)))) {
     document.querySelector('footer').append(link('Download for offline use','./download.html'));
     navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{
       $('offline').textContent='Offline copy ready';
