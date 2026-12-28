@@ -24,7 +24,7 @@ function readJson(key, fallback, storage) {
   }
 }
 
-export function readPreferences(storage) {
+function readPreferences(storage) {
   const saved = readJson(PREFERENCES_KEY, {}, storage);
   return {
     focus: saved?.focus === true,
@@ -35,7 +35,7 @@ export function readPreferences(storage) {
   };
 }
 
-export function writePreferences(preferences, storage) {
+function writePreferences(preferences, storage) {
   const safe = Object.fromEntries(Object.keys(DEFAULT_PREFERENCES).map(key => [key, preferences[key] ?? DEFAULT_PREFERENCES[key]]));
   safe.focus = safe.focus === true;
   safe.stepByStep = safe.stepByStep !== false;
@@ -46,7 +46,7 @@ export function writePreferences(preferences, storage) {
   return safe;
 }
 
-export function applyPreferences(document, preferences = readPreferences()) {
+function applyPreferences(document, preferences = readPreferences()) {
   const body = document?.body;
   if (!body) return;
   body.dataset.focus = String(preferences.focus);
@@ -56,12 +56,12 @@ export function applyPreferences(document, preferences = readPreferences()) {
   body.dataset.density = preferences.density;
 }
 
-export function readReviewState(storage) {
+function readReviewState(storage) {
   const saved = readJson(REVIEW_KEY, {}, storage);
   return saved && typeof saved === 'object' && !Array.isArray(saved) ? saved : {};
 }
 
-export function getDueEntries(entries, now = Date.now(), storage) {
+function getDueEntries(entries, now = Date.now(), storage) {
   const state = readReviewState(storage);
   return entries.filter(entry => {
     if (!entry || !entry.id || !entry.gloss || entry.kind === 'custom') return false;
@@ -70,7 +70,7 @@ export function getDueEntries(entries, now = Date.now(), storage) {
   });
 }
 
-export function recordReview(entryId, rating, { now = Date.now(), storage } = {}) {
+function recordReview(entryId, rating, { now = Date.now(), storage } = {}) {
   if (typeof entryId !== 'string' || !entryId) throw new TypeError('entryId must be a non-empty string');
   if (!['remembered', 'review-sooner'].includes(rating)) throw new TypeError('Unsupported review rating');
   const state = readReviewState(storage);
@@ -93,11 +93,11 @@ export function recordReview(entryId, rating, { now = Date.now(), storage } = {}
   return { ...record, persisted: false };
 }
 
-export function normalizeStudyText(value) {
-  return String(value ?? '').normalize('NFC').trim().replace(/\s+/g, ' ').toLocaleLowerCase();
+function normalizeStudyText(value) {
+  return String(value ?? '').normalize('NFC').trim().replace(/\s+/g, ' ').toLowerCase();
 }
 
-export function mountPreferences(document, onChange = () => {}) {
+function mountPreferences(document, onChange = () => {}) {
   let preferences = readPreferences();
   const dialog = document.querySelector('#learning-settings');
   const openButtons = document.querySelectorAll('[data-open-learning-settings]');
@@ -126,7 +126,7 @@ export function mountPreferences(document, onChange = () => {}) {
   return { get: () => preferences };
 }
 
-export function mountReviewWidget(root, getEntries, getLanguage = () => 'Language') {
+function mountReviewWidget(root, getEntries, getLanguage = () => 'Language') {
   if (!root) return { refresh() {} };
   const make = (tag, className, text) => {
     const element = document.createElement(tag);
@@ -136,9 +136,9 @@ export function mountReviewWidget(root, getEntries, getLanguage = () => 'Languag
   };
   const wrapper = make('div', 'learning-widget');
   const title = make('h2', '', 'Short recall practice');
-  const intro = make('p', 'learning-intro', 'Try to recall the gloss, then compare your wording with the illustrative record. This checks sample text only; it does not verify a translation.');
+  const intro = make('p', 'learning-intro', 'Try to recall one meaning. Reveal the example whenever you like, then decide when to review. Other answers may also be valid.');
   const summary = make('p', 'learning-summary', '');
-  const start = make('button', 'primary-button', 'Start a small review');
+  const start = make('button', 'primary-button', 'Start practice');
   start.type = 'button';
   const status = make('p', 'learning-status');
   status.setAttribute('role', 'status');
@@ -147,13 +147,13 @@ export function mountReviewWidget(root, getEntries, getLanguage = () => 'Languag
   card.hidden = true;
   const steps = make('p', 'learning-steps');
   const form = document.createElement('form');
-  const label = make('label', 'learning-question', 'What gloss does this sample record show for');
+  const label = make('label', 'learning-question', 'What is one meaning of');
   const term = make('bdi', 'learning-term');
   label.append(' ', term, '?');
   const input = document.createElement('input');
   input.type = 'text'; input.autocomplete = 'off'; input.id = 'recall-answer'; label.htmlFor = input.id;
-  const check = make('button', 'small-button', 'Compare with sample text'); check.type = 'submit';
-  const reveal = make('button', 'text-button', 'Reveal sample gloss'); reveal.type = 'button';
+  const check = make('button', 'small-button', 'Compare'); check.type = 'submit';
+  const reveal = make('button', 'text-button', 'Show meaning'); reveal.type = 'button';
   const feedback = make('p', 'learning-feedback'); feedback.setAttribute('role', 'status'); feedback.setAttribute('aria-live', 'polite');
   const rating = make('div', 'learning-rating'); rating.hidden = true;
   const remembered = make('button', 'small-button', 'I recalled it'); remembered.type = 'button';
@@ -192,6 +192,7 @@ export function mountReviewWidget(root, getEntries, getLanguage = () => 'Languag
     card.hidden = false;
     steps.textContent = `Step ${position + 1} of ${queue.length}: Try to recall, compare, then choose when to review again.`;
     term.textContent = current.form;
+    term.lang = current.lang;
     input.value = '';
     input.disabled = false;
     check.disabled = false;
@@ -207,10 +208,10 @@ export function mountReviewWidget(root, getEntries, getLanguage = () => 'Languag
     check.disabled = true;
     reveal.hidden = true;
     feedback.textContent = matched === null
-      ? `Sample gloss: ${current.gloss}. This is an illustrative record, not a verified dictionary answer.`
+      ? `Example meaning: ${current.gloss}. This is an illustrative record, not a verified dictionary answer.`
       : matched
-        ? 'Your wording matches this sample record. That only compares text; it is not an assessment of language knowledge.'
-        : `Your wording differs from this sample record. Sample gloss: ${current.gloss}. This is not a judgment about your ability.`;
+        ? 'Your wording matches one example. Choose when you want to see it again.'
+        : `Your wording differs from this sample record. Example meaning: ${current.gloss}. This is not a judgment about your ability.`;
     rating.hidden = false;
     hasResponse = true;
     remembered.focus();
@@ -218,7 +219,7 @@ export function mountReviewWidget(root, getEntries, getLanguage = () => 'Languag
   form.addEventListener('submit', event => {
     event.preventDefault();
     if (!current) return;
-    showEvidence(normalizeStudyText(input.value) === normalizeStudyText(current.gloss));
+    showEvidence(current.gloss.split(/[,;/]/).some(sense => normalizeStudyText(input.value) && normalizeStudyText(sense) === normalizeStudyText(input.value)));
   });
   reveal.addEventListener('click', () => showEvidence(null));
   const rate = ratingValue => {
@@ -258,10 +259,12 @@ export function mountReviewWidget(root, getEntries, getLanguage = () => 'Languag
       input.value = feedback.textContent = status.textContent = term.textContent = '';
       card.hidden = true;
       start.hidden = false;
-      start.textContent = 'Start a small review';
+      start.textContent = 'Start practice';
     }
     updateSummary();
   }
   refresh();
-  return { refresh };
+  return { refresh, reset() { context = ''; refresh(); } };
 }
+
+if (typeof module !== 'undefined') module.exports = {readPreferences, writePreferences, readReviewState, getDueEntries, recordReview, normalizeStudyText};

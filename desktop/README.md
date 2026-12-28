@@ -1,30 +1,13 @@
-# Open Words Workbench desktop
+# Desktop build
 
-A responsive desktop shell for the multilingual composition prototype. The UI is static HTML/CSS/JavaScript; Tauri provides a local desktop window and platform packaging. It does not launch an external browser. Linux uses the system WebKitGTK 4.1 runtime; Windows uses WebView2. The shell grants no filesystem, shell, or network plugin permissions.
+Build the shared site first from the repository root with `python3 tools/build.py`. Install the native build dependencies listed in the [workflow](../.github/workflows/desktop-ci.yml), Rust 1.97.0 and Tauri CLI with `cargo install tauri-cli --version 2.13.1 --locked`. Windows needs the MSVC toolchain and macOS needs Apple build tools.
 
-## Development
+From this desktop directory run the command for the host.
 
-Prerequisites: Rust 1.97 or later and platform Tauri prerequisites. On Linux install the WebKitGTK 4.1 development libraries and GTK 3 development files; on Windows install the MSVC C++ Build Tools and WebView2 runtime.
+| Platform | Command |
+| --- | --- |
+| Linux | `cargo tauri build --bundles deb,rpm,pacman` |
+| Windows | `cargo tauri build --bundles msi,nsis` |
+| macOS | `cargo tauri build --bundles dmg` |
 
-From this directory:
-
-```sh
-cargo install tauri-cli --version 2.13.1 --locked
-cargo tauri dev
-```
-
-Tauri serves the static UI through its built-in development server. Production bundles embed the same static UI directory directly.
-
-## Build targets
-
-```sh
-cargo tauri build --bundles deb,rpm,pacman
-# On Windows:
-cargo tauri build --bundles msi,nsis
-```
-
-Artifacts are placed under `src-tauri/target/release/bundle/`. The Arch target is Tauri's generated `PKGBUILD`/`.SRCINFO` archive for AUR review and distribution; it does not publish to the AUR.
-
-## Scope and language data
-
-This is an interaction prototype, not a morphology engine. The language picker and vocabulary are explicitly illustrative; no generated form is represented as a verified declension, translation, or grammatical analysis. User-added tokens stay in the current process only. Learner display preferences and review timing are stored only in the local WebView profile; typed review answers are not saved. Practice uses illustrative sample glosses, not verified instruction. Persistent project storage, structured source citations, licensed corpus ingestion, deterministic morphology, accessibility conformance review, and language-specific editor modules remain future work. See [`../docs/learning-and-accessibility.md`](../docs/learning-and-accessibility.md) for evidence, privacy, and validation limits.
+Build products go in `src-tauri/target/release/bundle/`. See [distribution gates](../docs/desktop-distribution.md) before offering an installer. The HTML preview works independently.

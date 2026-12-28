@@ -1,0 +1,102 @@
+"""Run from the repository root after building. Requires Playwright and Chromium."""
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+import os
+from pathlib import Path
+from threading import Thread
+from playwright.sync_api import sync_playwright
+
+url = Path("dist/Open-WW.html").resolve().as_uri()
+
+with sync_playwright() as runner:
+    browser = runner.chromium.launch(executable_path=os.environ.get("WW_CHROME"))
+    context = browser.new_context(offline=True, accept_downloads=True)
+    page = context.new_page()
+    page.set_default_timeout(5000)
+    errors = []
+    page.on("pageerror", lambda err: errors.append(str(err)[:160]))
+    page.on("dialog", lambda dialog: dialog.accept())
+    page.goto(url)
+    assert page.locator("#boot").is_hidden(), errors
+    assert page.locator("#results li").count() == 4
+    page.fill("#query", "puellā")
+    assert page.locator("#results li").count() == 1
+    page.click("#results .primary")
+    page.wait_for_selector("#compose")
+    page.click("text=Edit word")
+    page.fill("#edit-form", "puellam")
+    page.fill("#edit-note", "<b>accusative</b>")
+    page.press("#edit-note", "Enter")
+    assert page.locator("#word-0-3 bdi").inner_text() == "puellam"
+    assert "<b>accusative</b>" in page.inner_text("#details")
+    page.fill("#title", "Practice")
+    page.fill(".sentence-note", "Try a different word order")
+    page.click("#another")
+    page.select_option("#language", "hbo")
+    page.click("#palette button:first-child")
+    page.fill("#word", "שָׁלוֹם")
+    page.press("#word", "Enter")
+    page.click("#draft button:text('Earlier')")
+    assert page.locator("#word-1-0 bdi").inner_text() == "שָׁלוֹם"
+    page.click("#undo")
+    assert page.locator("#word-1-1 bdi").inner_text() == "שָׁלוֹם"
+    page.click("#redo")
+    page.click("#draft button:text('Remove sentence 1')")
+    assert page.locator("#word-0-0").get_attribute("aria-pressed") == "true"
+    page.click("#undo")
+    with page.expect_download() as result:
+        page.click("#backup")
+    backup = result.value.path().read_bytes()
+    page.click("#new")
+    page.set_input_files("#file", dict(name="work.json", mimeType="application/json", buffer=backup))
+    page.wait_for_selector("#word-1-0")
+    page.set_input_files("#file", dict(name="bad.json", mimeType="application/json", buffer=b"{}"))
+    page.wait_for_selector("#message:text('unchanged')")
+    page.reload()
+    assert page.input_value("#title") == "Practice"
+    assert page.input_value(".sentence-note") == "Try a different word order"
+    assert page.locator("#word-1-0 bdi").inner_text() == "שָׁלוֹם"
+    page.click("[data-open-learning-settings]")
+    page.check("[data-learning-preference=largeText]")
+    page.keyboard.press("Escape")
+    assert page.evaluate("document.activeElement.hasAttribute('data-open-learning-settings')")
+    axe = os.getenv("WW_AXE")
+    if axe:
+        page.add_script_tag(path=axe)
+    for view in ["lookup", "compose", "study", "sources"]:
+        page.click(f'nav [href="#{view}"]')
+        page.wait_for_selector("#"+view)
+        for width in [320, 768, 1280]:
+            page.set_viewport_size({"width": width, "height": 820})
+            assert page.evaluate("document.documentElement.scrollWidth<=innerWidth"), (view, width)
+        if axe:
+            issues = page.evaluate("""async()=> (await axe.run(document, {runOnly:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']})).violations.map(v=>[v.id,v.nodes.map(n=>n.target)])""")
+            assert not issues, (view, str(issues)[:500])
+    page.click('nav [href="#study"]')
+    page.click("#study-content button:text('Start practice')")
+    page.fill("#recall-answer", "private-sample-answer")
+    page.press("#recall-answer", "Enter")
+    page.click("text=I recalled it")
+    assert "private-sample-answer" not in page.evaluate("JSON.stringify(localStorage)")
+    page.click('nav [href="#compose"]')
+    page.evaluate("localStorage.setItem('open-ww.document.v1','other-tab')")
+    page.click("#another")
+    assert "paused" in page.inner_text("#saveState")
+    assert page.evaluate("localStorage.getItem('open-ww.document.v1')") == "other-tab"
+    assert not errors, errors
+    print("Portable workflow, reflow, practice and recovery passed", "with axe" if axe else "")
+    context.close()
+    server = ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, directory="site"))
+    Thread(target=server.serve_forever, daemon=True).start()
+    try:
+        context = browser.new_context()
+        page = context.new_page()
+        page.goto(f"http://127.0.0.1:{server.server_port}/")
+        page.wait_for_function("navigator.serviceWorker.controller !== null", timeout=10000)
+        context.set_offline(True)
+        page.reload()
+        page.wait_for_selector("#results li", timeout=5000)
+        print("Hosted reload from local cache passed")
+    finally:
+        server.shutdown()
+        browser.close()

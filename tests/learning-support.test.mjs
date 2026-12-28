@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { getDueEntries, normalizeStudyText, readPreferences, readReviewState, recordReview, writePreferences } from '../desktop/ui/learning-support.mjs';
+import learning from '../site/learning.js';
+const { getDueEntries, normalizeStudyText, readPreferences, readReviewState, recordReview, writePreferences } = learning;
 
 function memoryStorage() {
   const data = new Map();

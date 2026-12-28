@@ -4,6 +4,10 @@ on:
   pull_request:
     paths:
       - 'desktop/**'
+      - 'site/**'
+      - 'tools/**'
+      - 'tests/**'
+      - 'LICENSE'
       - '.github/workflows/desktop-*.yml'
   workflow_dispatch:
 
@@ -11,6 +15,31 @@ permissions:
   contents: read
 
 jobs:
+  portable:
+    name: Verify portable app
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+      - name: Build twice and check for identical output
+        run: |
+          python3 tools/build.py
+          sha256sum dist/Open-WW.html > /tmp/portable.sha256
+          python3 tools/build.py
+          sha256sum --check /tmp/portable.sha256
+          node --test tests/*.test.mjs
+      - name: Check offline use, keyboard interactions and accessibility
+        run: |
+          python3 -m venv /tmp/qa
+          /tmp/qa/bin/pip install playwright==1.62.0
+          /tmp/qa/bin/playwright install --with-deps chromium
+          npm install --prefix /tmp/qa --ignore-scripts axe-core@4.10.3
+          WW_AXE=/tmp/qa/node_modules/axe-core/axe.min.js /tmp/qa/bin/python tests/browser.py
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: Open-WW-portable
+          path: dist/Open-WW.html
+          if-no-files-found: error
+          retention-days: 7
   build:
     name: Build ${{ matrix.platform }} packages
     strategy:
@@ -23,10 +52,18 @@ jobs:
           - platform: Windows
             os: windows-latest
             bundles: msi,nsis
+          - platform: macOS
+            os: macos-latest
+            bundles: dmg
     runs-on: ${{ matrix.os }}
     steps:
       - name: Check out source
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+      - name: Generate and verify offline assets
+        shell: bash
+        run: |
+          python3 tools/build.py
+          node --test tests/*.test.mjs
       - name: Install Linux build dependencies
         if: runner.os == 'Linux'
         run: |
@@ -41,10 +78,15 @@ jobs:
       - name: Build platform packages
         working-directory: desktop
         run: cargo tauri build --bundles ${{ matrix.bundles }}
+      - name: Check lockfile and select distributable files
+        shell: bash
+        run: |
+          git diff --exit-code -- desktop/src-tauri/Cargo.lock
+          python3 tools/stage.py ${{ matrix.platform }}
       - name: Upload build artifacts
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
           name: open-ww-${{ matrix.platform }}
-          path: desktop/src-tauri/target/release/bundle/
+          path: release-assets/
           if-no-files-found: error
           retention-days: 7
