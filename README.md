@@ -36,4 +36,8 @@ node --test tests/*.test.mjs
 
 Open `dist/Open-WW.html`. For the hosted edition run `python3 -m http.server 8000 --bind 127.0.0.1 --directory site` and visit [the local app](http://127.0.0.1:8000/). Wait for “Offline copy ready” before going offline. Deploy only the built site directory over HTTPS. Do not expose your source cache.
 
+## Credits and thanks
+
+The dictionary and inflection data come from **William A. Whitaker's WORDS**, preserved by the [mk270/whitakers-words](https://github.com/mk270/whitakers-words) contributors. See [CREDITS.md](CREDITS.md) for everyone we want to thank.
+
 [Implementation status](docs/project-status.md) · [Plan and language priorities](docs/roadmap.md) · [Data and notices](docs/data-provenance.md) · [Accessibility](docs/learning-and-accessibility.md) · [Privacy](PRIVACY.md) · [Security](SECURITY.md) · [Study app license](LICENSE) · [Native reader license](desktop/src-tauri/LICENSE-MIT)
