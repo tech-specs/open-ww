@@ -19,6 +19,21 @@ with sync_playwright() as runner:
     page.goto(url)
     assert page.locator("#boot").is_hidden(), errors
     assert page.locator("#results li").count() == 4
+    page.focus(".skip")
+    page.keyboard.press("Enter")
+    assert page.evaluate("document.activeElement.id==='main' && getComputedStyle(document.activeElement).outlineStyle==='solid'")
+    page.click('#start-tour')
+    for screen in ['lookup','compose','study','sources']:
+        page.wait_for_selector('#'+screen)
+        page.click('#advance')
+    assert page.locator('#tour').is_hidden()
+    assert page.evaluate("document.activeElement.id==='start-tour'")
+    page.click('nav [href="#lookup"]')
+    page.click("[data-open-learning-settings]")
+    page.click("#reading-preset")
+    assert page.is_checked("[data-learning-preference=largeText]")
+    page.click("[data-reset-learning-preferences]")
+    page.keyboard.press('Escape')
     page.fill("#query", "puellā")
     assert page.locator("#results li").count() == 1
     page.click("#results .primary")
@@ -96,7 +111,16 @@ with sync_playwright() as runner:
         context.set_offline(True)
         page.reload()
         page.wait_for_selector("#results li", timeout=5000)
-        print("Hosted reload from local cache passed")
+        page.goto(f"http://127.0.0.1:{server.server_port}/download.html")
+        page.select_option('#platform','linux')
+        assert page.locator('#builds li:visible').count()==3
+        page.select_option('#platform','windows')
+        assert page.locator('#builds li:visible').count()==2
+        page.select_option('#platform','mac')
+        assert page.locator('#builds li:visible').count()==1
+        page.select_option('#platform','')
+        assert page.locator('#builds li:visible').count()==6
+        print("Hosted reload and download filters from local cache passed")
     finally:
         server.shutdown()
         browser.close()

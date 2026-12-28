@@ -123,7 +123,14 @@ function mountPreferences(document, onChange = () => {}) {
     syncControls();
     onChange(preferences);
   });
-  return { get: () => preferences };
+  return {
+    get: () => preferences,
+    change: patch => {
+      preferences=writePreferences({...preferences,...patch});
+      syncControls();
+      onChange(preferences);
+    }
+  };
 }
 
 function mountReviewWidget(root, getEntries, getLanguage = () => 'Language') {

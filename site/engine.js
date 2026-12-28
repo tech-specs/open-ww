@@ -122,7 +122,11 @@ globalThis.Words = (() => {
       if(sorted[mid]<key) lo=mid+1;
       else hi=mid;
     }
-    const found=new Set();
+    // A lemma can extend its indexed stem. Prefer a complete headword,
+    // including irregulars and canonical macrons, before longer candidates.
+    const found=new Set(lookup(raw,'standard',30).map(e=>e.lemma)
+      .filter(lemma=>fold(lemma)===key).slice(0,10));
+    if(found.size===10) return [...found];
     for(let i=lo;i<Math.min(sorted.length,lo+50)&&sorted[i].startsWith(key);i++) {
       for(const id of stems.get(sorted[i])) {
         const {lemma}=paradigm(id+1);

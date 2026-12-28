@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+set -euo pipefail
+bundle=desktop/src-tauri/target/release/bundle
+rpm -qp --queryformat '%{NAME} %{VERSION}\n' "$bundle"/rpm/*.rpm
+rpm -qpl "$bundle"/rpm/*.rpm | grep -F /usr/bin/open-ww
+deb=$(realpath "$bundle"/deb/*.deb)
+pkg=$(dpkg-deb -f "$deb" Package)
+sudo apt-get install -y "$deb"
+test -x /usr/bin/open-ww
+xvfb-run -a dbus-run-session -- bash -eu -c '
+  open-ww &
+  pid=$!
+  trap "kill $pid || true" EXIT
+  timeout 45 xdotool search --sync --onlyvisible --pid "$pid"
+  sleep 4
+  kill -0 "$pid"
+'
+sudo apt-get remove -y "$pkg"
+test ! -e /usr/bin/open-ww

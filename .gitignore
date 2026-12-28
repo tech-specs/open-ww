@@ -1,5 +1,6 @@
 desktop/src-tauri/target/
 desktop/node_modules/
+tools/cli/node_modules/
 dist/
 release-assets/
 site/words.js

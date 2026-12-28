@@ -2,7 +2,15 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import '../site/words.js';
 import '../site/engine.js';
-const {lookup,validate,profiles,suggest}=globalThis.Words;
+const {Words,wwData}=globalThis;
+const {lookup,validate,profiles,suggest}=Words;
+test('complete lemmas appear before longer suggestions',()=>{
+  for(const [input,expected] of [['PUELLA','puella'],['servus','servus'],['bellum','bellum'],['amo','amō'],['sum','sum'],['amo\u0304','amō']]){
+    assert.equal(suggest(input)[0],expected);
+  }
+  assert.deepEqual(suggest('a'),[]);
+  assert.ok(suggest('pu').length<=10);
+});
 
 test('import count, data notice and software license',()=>{
   assert.equal(wwData.rows.length,39335);
@@ -60,4 +68,33 @@ test('unrecognized, excessive and invalid fields are rejected',()=>{
   assert.throws(()=>validate(huge),/500 words/);
   const full={...draft,sentences:Array(5).fill({note:'',words:Array(100).fill({lang:'la',form:'字'.repeat(100),note:'字'.repeat(300)})})};
   assert.throws(()=>validate(full),/500 KB/);
+});
+
+test('sample 1200 distinct generated forms and retain possible readings',()=>{
+  const sample=new Set(), ambiguous=new Set(), times=[];
+  for(let id=1;id<=wwData.rows.length && sample.size<1200;id+=29){
+    for(const form of Words.paradigm(id).forms.slice(0,3)){
+      const start=performance.now();
+      const hits=lookup(form.word,'exact');
+      times.push(performance.now()-start);
+      assert.ok(hits.some(h=>h.id===id && h.matches.some(m=>m.label===form.label)),String(id));
+      sample.add(form.word);
+      if(hits.length>1||hits.some(h=>h.matches.length>1)) ambiguous.add(form.word);
+    }
+  }
+  assert.ok(sample.size>=1200);
+  assert.ok(ambiguous.size>=100);
+  const p95=times.sort((a,b)=>a-b)[Math.floor(times.length*0.95)];
+  console.log('Unique generated forms',sample.size,'ambiguous',ambiguous.size,'engine p95 ms',p95.toFixed(2));
+});
+test('composed and decomposed macrons yield the same candidates',()=>{
+  let checked=0;
+  for(let id=1;id<=wwData.rows.length && checked<100;id+=17){
+    const word=Words.paradigm(id).forms[0]?.word;
+    if(!word || !/[aeiou]/.test(word)) continue;
+    const marked=word.replace(/[aeiou]/,m=>m+'\u0304');
+    assert.deepEqual(lookup(marked),lookup(marked.normalize('NFC')));
+    checked++;
+  }
+  assert.equal(checked,100);
 });

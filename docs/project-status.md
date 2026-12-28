@@ -27,3 +27,9 @@ The local checks used Chromium 133 with Playwright and axe-core 4.10.3. A local 
 2. Run the [first-use exercise](roadmap.md) on actual low-resource devices, including screen reader users. Test private browsing, blocked storage, right-to-left scripts and offline updates across browsers.
 3. Verify each native package on a clean OS. Include file dialogs, backups, downloads, external references, code signing and license inventory. Document supported OS versions and hardware.
 4. Check deployment, private reporting and release downloads from a new user account. Approve visibility and release separately. No production language packs, historical migration graph or full WORDS compatibility claim.
+
+## Beta 1 review
+
+The release adds a four-step tour, display presets, a grammar guide, a local platform selector and a full-word completion check. The keyboard skip target has a visible outline. The deterministic sample covers at least 1,200 different generated forms and 100 Unicode comparisons. These tests check self-consistency. They cannot detect all shared errors in generation and analysis. Reported engine timing excludes startup and rendering.
+
+Follow-up work includes independent reference adjudication, especially irregulars, testing with disabled students, browser and screen reader combinations, and native upgrades. Never use this preview to grade a student automatically. Prefer the portable file wherever an unsigned app would require changing security settings.

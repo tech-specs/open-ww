@@ -84,7 +84,7 @@ png = (icons / "icon.png").read_bytes()
 # Single 512 px PNG representation for the macOS bundle.
 (icons / "icon.icns").write_bytes(struct.pack(">4sI4sI", b"icns", len(png)+16, b"ic09", len(png)+8) + png)
 files = ["index.html", "app.css", "words.js", "engine.js", "learning.js", "app.js",
-         "manifest.webmanifest", "icon.png", "icon-192.png"]
+         "manifest.webmanifest", "icon.png", "icon-192.png", "download.html", "download.js"]
 template = (root / "tools/sw.js").read_bytes()
 digest = hashlib.sha256(template)
 for name in files:
