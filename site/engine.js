@@ -41,7 +41,23 @@ globalThis.Words = (() => {
   const present = persons.map(x=>'Present active indicative · '+x+' person');
   chart(2871,'amō','Verb','love','amō amās amat amāmus amātis amant',present,184);
   chart(0,'sum','Verb','be','sum es est sumus estis sunt',present,170);
-  charts.get(0).forms.push({word:'esse',label:'Present active infinitive'});
+  // Extend the irregular teaching table using the stems in A&G section 170.
+  for(const [tense,stem,endings] of [
+    ['Imperfect','er','am ās at āmus ātis ant'],
+    ['Future','er','ō is it imus itis unt'],
+    ['Perfect','fu','ī istī it imus istis ērunt'],
+    ['Pluperfect','fuer','am ās at āmus ātis ant'],
+    ['Future perfect','fuer','ō is it imus itis int']
+  ]){
+    endings.split(' ').forEach((end,i)=>charts.get(0).forms.push({
+      word:stem+end, label:tense+' active indicative · '+persons[i%3]+' person '+(i<3?'singular':'plural')
+    }));
+  }
+  charts.get(0).forms.push(
+    {word:'fuēre',label:'Perfect active indicative · 3rd person plural'},
+    {word:'esse',label:'Present active infinitive'},
+    {word:'fuisse',label:'Perfect active infinitive'}
+  );
   function paradigm(id) {
     if (charts.has(id) && id!==2871) return charts.get(id);
     const [bases,info,gloss] = rows[id-1];
@@ -75,7 +91,9 @@ globalThis.Words = (() => {
       const present=charts.get(id);
       return {...present,forms:[...present.forms,...forms.filter(f=>!f.label.startsWith('Present active indicative'))]};
     }
-    const citation = forms.find(f=>pos==='V'?f.label.startsWith('Present active indicative · 1st person singular'):f.label.startsWith('Nominative singular'));
+    // Some adjective tables list feminine before masculine.
+    const preferred=pos==='ADJ' && forms.find(f=>f.label.startsWith('Nominative singular · masculine'));
+    const citation = preferred || forms.find(f=>pos==='V'?f.label.startsWith('Present active indicative · 1st person singular'):f.label.startsWith('Nominative singular'));
     return {id,lemma:citation?.word||(!['V','ADJ','N'].includes(pos) && forms[0]?.word)||('Stem · '+(bases.find(x=>x&&x!=='zzz')||'unavailable')),
       type:names[pos],gloss:gloss.replace(/^\|+/,''),forms,info};
   }

@@ -21,7 +21,7 @@ If the page stays on the loading message, confirm you opened the complete downlo
 
 ## Scope
 
-Latin uses 39,335 original dictionary rows, 400 selected inflection rules and four teaching tables. Counts include continuation rows. Results are candidates and can be incomplete or incorrect. Check context and sources. Historical definitions may include sensitive vocabulary. English search looks inside definitions. The editor accepts text in [13 language profiles](docs/roadmap.md) with different levels of support.
+Latin uses 39,335 original dictionary rows, 401 selected inflection rules and four teaching tables. Counts include continuation rows. Results are candidates and can be incomplete or incorrect. Check context and sources. Historical definitions may include sensitive vocabulary. English search looks inside definitions. The editor accepts text in [13 language profiles](docs/roadmap.md) with different levels of support.
 
 The browser file is the first choice for this preview. [Native packages](docs/desktop-distribution.md) are beta builds without verified publisher signatures or Apple notarization. Do not disable security warnings. Windows requires WebView2, Linux needs WebKitGTK 4.1, and the Mac image targets Apple silicon.
 

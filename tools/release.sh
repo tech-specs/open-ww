@@ -19,13 +19,18 @@ if gh release view "$tag" >/dev/null 2>&1; then
   echo "Release already exists. Review manually." >&2
   exit 1
 fi
-gh release create "$tag" ./* --target "$GITHUB_SHA" --title "Open WW 0.2.0 beta 1" \
+# Create atomically. The API refuses an existing tag instead of retargeting it.
+gh api --method POST "repos/$GH_REPO/git/refs" -f ref="refs/tags/$tag" -f sha="$GITHUB_SHA" --silent
+test "$(gh api "repos/$GH_REPO/git/ref/tags/$tag" --jq .object.sha)" = "$GITHUB_SHA"
+gh release create "$tag" ./* --verify-tag --title "Open WW 0.2.0 beta 1" \
   --draft --prerelease --notes-file ../releases/0.2.0-beta.1.md
 checkdir=$(mktemp -d)
 gh release download "$tag" --dir "$checkdir"
 (cd "$checkdir" && sha256sum --check "$GITHUB_WORKSPACE/release-assets/SHA256SUMS.txt")
 cmp SHA256SUMS.txt "$checkdir/SHA256SUMS.txt"
-gh release edit "$tag" --target "$GITHUB_SHA" --draft=false --prerelease
+test "$(gh api "repos/$GH_REPO/git/ref/tags/$tag" --jq .object.sha)" = "$GITHUB_SHA"
+test "$(gh api "repos/$GH_REPO/commits/main" --jq .sha)" = "$GITHUB_SHA"
+gh release edit "$tag" --draft=false --prerelease
 test "$(gh release view "$tag" --json isDraft --jq .isDraft)" = false
 test "$(gh api "repos/$GH_REPO/commits/$tag" --jq .sha)" = "$GITHUB_SHA"
 gh release view "$tag" --json url,assets --jq '.url, (.assets[].name)'

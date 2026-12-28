@@ -45,7 +45,9 @@ for line, raw in enumerate(source("INFLECTS.LAT"), 1):
         continue
     # Deliberately narrow subset. Common endings, six noun cases, positive
     # adjectives and selected indicative and infinitive forms of regular verbs.
-    if fields[-2:] != ["X", "A"] or fields[3] == "LOC":
+    # Third-declension i-stems also allow -es in the accusative plural.
+    i_stem_plural = line == 343 and fields[:6] == ["N", "3", "3", "ACC", "P", "C"]
+    if (fields[-2:] != ["X", "A"] and not i_stem_plural) or fields[3] == "LOC":
         continue
     part, group, variant = fields[:3]
     end = {"N": 6, "ADJ": 7, "V": 8}[part]

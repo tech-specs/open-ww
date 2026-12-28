@@ -14,7 +14,7 @@ test('complete lemmas appear before longer suggestions',()=>{
 
 test('import count, data notice and software license',()=>{
   assert.equal(wwData.rows.length,39335);
-  assert.equal(wwData.rules.length,400);
+  assert.equal(wwData.rules.length,401);
   assert.match(wwData.notice,/William A. Whitaker/);
   assert.match(wwData.license,/GNU GENERAL PUBLIC LICENSE/);
 });
@@ -97,4 +97,14 @@ test('composed and decomposed macrons yield the same candidates',()=>{
     checked++;
   }
   assert.equal(checked,100);
+});
+
+test('headwords follow citation order and i-stems retain accusative plurals',()=>{
+  assert.ok(lookup('sacra').some(h=>h.type==='Adjective' && h.lemma==='sacer'));
+  assert.ok(lookup('libera').some(h=>h.type==='Adjective' && h.lemma==='liber'));
+  assert.ok(lookup('partes').some(h=>h.lemma==='pars' && h.matches.some(m=>m.line===343)));
+});
+test('sum distinguishes indicative tenses and infinitives',()=>{
+  for(const [form,tense] of Object.entries({erat:'Imperfect',erit:'Future',fuit:'Perfect',fuerant:'Pluperfect',fuerint:'Future perfect',fuisse:'Perfect active infinitive'}))
+    assert.ok(lookup(form).some(h=>h.lemma==='sum' && h.matches.some(m=>m.label.startsWith(tense))),form);
 });
