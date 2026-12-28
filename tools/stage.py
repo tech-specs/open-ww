@@ -28,4 +28,4 @@ if platform == "Linux":
             asset = one(pattern)
             kit.write(asset, asset.name)
     copyfile("dist/Open-WW.html", out / "Open-WW.html")
-    copyfile("LICENSE", out / "LICENSE.txt")
+    copyfile("dist/LICENSES.txt", out / "LICENSE.txt")

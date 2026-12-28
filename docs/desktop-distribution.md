@@ -1,6 +1,6 @@
 # Desktop distribution
 
-The Tauri shell uses the same generated site as the hosted application. It embeds its dictionary. The application grants core defaults and adds no shell, filesystem or updater plugins. Storage is local to the webview profile. File import, download and external links must be verified on each platform before recommending an installer.
+The Tauri shell uses the same generated site as the hosted application. The installer places the independent static site and dictionary in a study folder alongside a generic native document viewer. The application grants no application permissions and adds no shell, filesystem or updater plugins. Storage is local to the webview profile. File import, download and external links must be verified on each platform before recommending an installer.
 
 | Platform | CI target | Verification needed |
 | --- | --- | --- |
@@ -20,3 +20,7 @@ The tagged workflow is reserved for approved desktop-v tags. Runners check the l
 The main-branch package workflow watches the single beta 1 release note. It builds from the merge commit, runs the portable, packaging and startup checks, attaches the source and license inventory, downloads the draft assets for checksum comparison and publishes a GitHub prerelease. An existing tag or release must be reviewed before retrying. The independent desktop-v workflow still only creates drafts. Beta 1 uses numeric 0.2.0 installer metadata and an explicit beta label inside the app. Subsequent installers must advance the numeric version for upgrades.
 
 Native smoke checks cover Debian and NSIS install, launch and removal, a mounted DMG and process startup, RPM file listing and Arch package inspection. These do not cover MSI installation, macOS download quarantine, a clean Fedora or Arch desktop, or upgrades. The first general release still requires publisher signing review.
+
+## Distribution boundary
+
+The standalone study site, including its scripts and styling, remains under the existing GPL-2.0-only terms. The new generic viewer in `desktop/src-tauri/src/reader.rs` is provided under [MIT](../desktop/src-tauri/LICENSE-MIT). It loads static documents from the installed study directory. The program does not link the study code, import a JavaScript bridge, expose native commands or require an application server. The web edition can run on its own. Only a blank document is compiled into the native executable. The native dependency inventory includes Apache-2.0 crates such as tao and dpi. The installer supplies the respective license texts for the viewer, web app and dictionary. Rust dependency notices and corresponding source accompany the release separately. This separation does not change the terms of prior code.

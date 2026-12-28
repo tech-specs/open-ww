@@ -1,9 +1,15 @@
 [package]
 name = "open-ww"
 version = "0.2.0"
-description = "An offline-first multilingual composition workbench"
+description = "Local viewer for standalone web documents"
+license = "MIT"
+autobins = false
 authors = ["open-ww contributors"]
 edition = "2021"
+
+[[bin]]
+name = "open-ww"
+path = "src/reader.rs"
 
 [build-dependencies]
 tauri-build = "=2.8.1"

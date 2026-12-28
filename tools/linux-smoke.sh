@@ -7,6 +7,9 @@ deb=$(realpath "$bundle"/deb/*.deb)
 pkg=$(dpkg-deb -f "$deb" Package)
 sudo apt-get install -y "$deb"
 test -x /usr/bin/open-ww
+for name in index.html app.css engine.js app.js learning.js words.js; do
+  cmp "site/$name" "$(dpkg -L "$pkg" | grep -F "/study/$name")"
+done
 # xdotool is a CI window probe only. Do not silently rely on it at runtime.
 readelf -d /usr/bin/open-ww >dist/linux-dynamic.txt
 grep NEEDED dist/linux-dynamic.txt

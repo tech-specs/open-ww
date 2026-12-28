@@ -11,13 +11,14 @@ pkgrel=1
 pkgdesc='Offline Latin dictionary and writing desk'
 arch=('x86_64')
 url='https://github.com/tech-specs/open-ww'
-license=('GPL-2.0-only')
+license=('GPL-2.0-only' 'MIT')
 depends=('webkit2gtk-4.1' 'gtk3')
 options=('!strip' '!debug')
 source=('image.tar.gz')
 package() {
   cp -a "$srcdir/data/." "$pkgdir/"
   test -x "$pkgdir/usr/bin/open-ww"
+  test -n "$(find "$pkgdir" -path '*/study/words.js' -size +1M -print -quit)"
 }
 PKG
 printf "sha256sums=('%s')\n" "$(sha256sum image.tar.gz | cut -d' ' -f1)" >>PKGBUILD

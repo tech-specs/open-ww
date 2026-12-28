@@ -9,7 +9,7 @@ manifest = "desktop/src-tauri/Cargo.toml"
 data = json.loads(subprocess.check_output(["cargo", "metadata", "--locked", "--format-version", "1",
                                            "--manifest-path", manifest]))
 licenses = set()
-notices = ["Open WW 0.2.0 beta 1", "Project code: GPL-2.0-only. See LICENSE.txt.",
+notices = ["Open WW 0.2.0 beta 1", "Study site: GPL-2.0-only. Standalone viewer: MIT. See LICENSE.txt.",
            "Whitaker data permission follows.", (Path("dist/source/README.md").read_text().split("Licensing\n=========")[-1]),
            "Locked Rust graph, including target-specific and build dependencies.",
            "Each crate retains its own terms. License texts and source are in Rust-sources.zip."]

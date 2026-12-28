@@ -13,7 +13,7 @@ The [Notre Dame archive](https://archives.nd.edu/words.html) motivated this proj
 
 Unmarked Latin queries can return multiple possible quantities. Marked teaching forms use strict comparison when the query includes a macron. Unmarked upstream records remain possible matches with unknown vowel length. Exact search compares displayed spelling after trimming, case folding and canonical composition. Stored user text is preserved. English search favors selected starter words and definition prefixes. A match does not establish usage in a passage.
 
-Practice examples are illustrative. Future imports require a separate source and license review per dataset. No CAL mirror or ORACC, OSHB or Greek text corpus is included. The [code license](../LICENSE) applies to Open WW code. Review all bundled native dependencies and distribute corresponding source and required notices before making binaries public.
+Practice examples are illustrative. Future imports require a separate source and license review per dataset. No CAL mirror or ORACC, OSHB or Greek text corpus is included. The [code license](../LICENSE) covers the study application. See the [distribution boundary](desktop-distribution.md#distribution-boundary) for the independent viewer. Review all bundled native dependencies and distribute corresponding source and required notices before making binaries public.
 
 ## Optional corpus check for beta 1
 

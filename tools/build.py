@@ -94,3 +94,15 @@ for name in files:
     digest.update((site / name).read_bytes())
 worker = template.decode().replace("__REVISION__", digest.hexdigest()).replace("__FILES__", json.dumps(files))
 (site / "sw.js").write_bytes(worker.encode())
+
+# The native viewer and the independently runnable site are separate files.
+(out / "blank").mkdir(exist_ok=True)
+(out / "blank/index.html").write_text("<!doctype html><title>Local reader</title>", encoding="utf8")
+licenses = [
+    "Open WW study site (study/): GPL-2.0-only",
+    "Local web document viewer (reader.rs): MIT",
+    (root / "desktop/src-tauri/LICENSE-MIT").read_text(encoding="utf8"),
+    (root / "LICENSE").read_text(encoding="utf8"),
+    notice,
+]
+(out / "LICENSES.txt").write_bytes("\n\n".join(licenses).encode())
