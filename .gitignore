@@ -1,2 +1,9 @@
 desktop/src-tauri/target/
 desktop/node_modules/
+dist/
+release-assets/
+site/words.js
+site/sw.js
+site/icon.png
+desktop/src-tauri/icons/icon.icns
+__pycache__/

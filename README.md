@@ -1,29 +1,32 @@
-# Open WW
+# Open WW · Latin study desk
 
-An open-source, local-first prototype for Latin lookup and source-grounded study of historical languages, inspired by William Whitaker’s Words.
+Look up a Latin form, compare possible meanings, and build a reading draft. Open WW 0.2 is a **preview** inspired by William Whitaker’s WORDS. It runs locally without an account or subscription.
 
-## Current contents
+## Start here
 
-- `site/index.html` — Latin/English lookup interface with a small, illustrative data set.
-- `site/composer-prototype.html` — interactive sentence/paragraph composition concept with token reordering, custom tokens, and an evidence inspector.
-- `docs/product-and-engineering-plan.md` — product intent, expert-team prompt, delivery stages, and acceptance gates.
-- `docs/multilingual-composition-workbench.md` — language-pack design, deterministic linguistic contract, multilingual source/licensing review, citations, and diachronic learning model.
-- `docs/data-provenance.md` — source lineage and requirements for future corpus integration.
-- `docs/project-status.md` — implemented scope and unresolved work.
-- `docs/learning-and-accessibility.md` — learner-controlled interface preferences, sample recall practice, evidence, privacy, and accessibility gates.
-- `desktop/` — responsive Tauri desktop companion with an interactive sentence/paragraph builder.
-- `docs/desktop-distribution.md` — Linux/Windows packaging plan, release controls, and platform-validation gates.
+1. Save **Open-WW.html** from the preview delivery. For repository reviewers, a successful [package workflow](https://github.com/tech-specs/open-ww/actions/workflows/desktop-ci.yml) also provides **Open-WW-portable** under Artifacts for seven days. Unzip that download first. The source code ZIP requires a build.
+2. Double-click the HTML file and open it in a recent desktop browser with JavaScript enabled. Keep the file on your computer. Lookup, composition and practice work offline. External references need a connection.
+3. Try **puellae**. Four readings share this spelling. Compare **puellā**, then open **Explore declension** and choose a form.
+4. In **Compose**, select a word. Use **Earlier**, **Later**, or **Edit word**. Choose **Add sentence** to continue. **Practice** offers short recall rounds. **Preferences** changes text size, guidance, spacing and distractions.
+5. Choose **Save a copy** to keep an editable JSON file. Use **Open a copy** to restore it. **Export text** gives just the words and line breaks. Local saving depends on browser settings and file location.
 
-## Run the prototypes
+If the page stays on the loading message, confirm you opened the complete download, not a source file or a preview inside another app. If saving pauses, save a JSON copy before closing. On a shared device, clear local work in **Sources** when finished and manage downloaded files separately.
 
-From the repository root, run `python3 -m http.server 8000 --bind 127.0.0.1` (Windows users can substitute `py` for `python3`). Open [lookup](http://127.0.0.1:8000/site/) or [composition and study](http://127.0.0.1:8000/site/composer-prototype.html). Serve the whole repository locally so the browser can load the shared modules under `desktop/ui`. Opening the composer directly from disk supports editing only. No build step, external library, or account is required. The demos use only the sample records bundled in their source. The composition page includes an optional study panel and learner-controlled display settings; sample recall is illustrative, not instruction or assessment.
+## Scope
 
-## Desktop companion
+Latin uses 39,335 original dictionary rows, 400 selected inflection rules and four teaching tables. Counts include continuation rows. Results are candidates and can be incomplete or incorrect. Check context and sources. Historical definitions may include sensitive vocabulary. English search looks inside definitions. The editor accepts text in [13 language profiles](docs/roadmap.md) with different levels of support.
 
-The Tauri desktop prototype has its own window and shares the same static interaction model. It builds Debian `.deb`, RPM `.rpm`, Arch `pacman` metadata, and Windows MSI/NSIS packages in GitHub Actions. Linux uses the system WebKitGTK 4.1 runtime; Windows uses WebView2. See [`desktop/README.md`](desktop/README.md) for developer setup and [`docs/desktop-distribution.md`](docs/desktop-distribution.md) for release constraints. Linux and Windows CI builds have succeeded. Installation, launch and signing remain unverified.
+The browser file is the first choice for this preview. [Native packages](docs/desktop-distribution.md) are engineering targets pending platform verification. No public installer release is implied.
 
-## Scope and data
+## Build from source
 
-This is not yet a complete Whitaker replacement. It does not contain the full Whitaker lexicon or morphology engine, and the composition demo does not validate syntax or generate inflections. The sample records are illustrative, not authoritative dictionary data. No external corpus is bundled.
+Use Python 3.10+, curl and Node 22+ in the repository root. Run these commands in a POSIX shell. The first build fetches three checksum-pinned source files. On Windows, use Git Bash with Python available as python3, or run the build with py -3 and use node --test for unit tests.
 
-Every future code, lexicon, corpus, grammar, and annotation source needs its own provenance and license review. This repository’s software license does not change third-party data terms. The existing `LICENSE` is GPL-2.0; keep it intact.
+```sh
+python3 tools/build.py
+node --test tests/*.test.mjs
+```
+
+Open `dist/Open-WW.html`. For the hosted edition run `python3 -m http.server 8000 --bind 127.0.0.1 --directory site` and visit [the local app](http://127.0.0.1:8000/). Wait for “Offline copy ready” before going offline. Deploy only the built site directory over HTTPS. Do not expose your source cache.
+
+[Implementation status](docs/project-status.md) · [Plan and language priorities](docs/roadmap.md) · [Data and notices](docs/data-provenance.md) · [Accessibility](docs/learning-and-accessibility.md) · [Privacy](PRIVACY.md) · [Security](SECURITY.md) · [GPL v2](LICENSE)

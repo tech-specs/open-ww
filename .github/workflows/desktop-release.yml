@@ -21,10 +21,18 @@ jobs:
           - platform: Windows
             os: windows-latest
             bundles: msi,nsis
+          - platform: macOS
+            os: macos-latest
+            bundles: dmg
     runs-on: ${{ matrix.os }}
     steps:
       - name: Check out tagged source
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+      - name: Generate and verify offline assets
+        shell: bash
+        run: |
+          python3 tools/build.py
+          node --test tests/*.test.mjs
       - name: Install Linux build dependencies
         if: runner.os == 'Linux'
         run: |
@@ -39,11 +47,16 @@ jobs:
       - name: Build platform packages
         working-directory: desktop
         run: cargo tauri build --bundles ${{ matrix.bundles }}
+      - name: Check lockfile and select distributable files
+        shell: bash
+        run: |
+          git diff --exit-code -- desktop/src-tauri/Cargo.lock
+          python3 tools/stage.py ${{ matrix.platform }}
       - name: Upload build artifacts
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
           name: open-ww-${{ matrix.platform }}
-          path: desktop/src-tauri/target/release/bundle/
+          path: release-assets/
           if-no-files-found: error
           retention-days: 7
 
@@ -73,7 +86,7 @@ jobs:
           set -euo pipefail
           mapfile -d '' -t assets < <(find release-assets -type f -print0 | sort -z)
           title="Open Words Workbench ${RELEASE_TAG#desktop-}"
-          notes="Desktop packages built from ${GITHUB_SHA}. Linux packages depend on system WebKitGTK 4.1; Windows packages use the WebView2 bootstrapper. Windows installers are unsigned until the repository has a verified code-signing certificate. Inspect SHA256SUMS.txt before installation."
+          notes="Start with Open-WW.html in your browser. Preview packages built from ${GITHUB_SHA}. The Arch kit is for maintainers. macOS is unsigned and unnotarized. Linux packages depend on system WebKitGTK 4.1; Windows packages use the WebView2 bootstrapper. Windows installers are unsigned until the repository has a verified code-signing certificate. Inspect SHA256SUMS.txt before installation."
           if gh release view "$RELEASE_TAG" --json isDraft --jq '.isDraft' >/tmp/release-draft-state 2>/dev/null; then
             if [[ "$(cat /tmp/release-draft-state)" != "true" ]]; then
               echo "Refusing to replace assets on a published release." >&2

@@ -1,23 +1,106 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101c20"><meta name="description" content="A fast, clear Latin morphology and dictionary lookup inspired by William Whitaker’s Words."><title>Whitaker Latin — word lookup</title>
-<style>
-:root{color-scheme:light;--ink:#162326;--muted:#697578;--paper:#f4f6f4;--line:#dfe6e2;--teal:#0b665e;--serif:Georgia,'Times New Roman',serif;--sans:system-ui,-apple-system,'Segoe UI',sans-serif;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 var(--sans)}button,input{font:inherit}.shell{max-width:1080px;margin:auto;padding:0 28px}.top,.hero{background:#101c20;color:#f4f6f2}.top{height:72px;display:flex;align-items:center}.topin{width:100%;display:flex;justify-content:space-between;align-items:center}.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit;font-size:14px;font-weight:750;letter-spacing:.04em}.mark{width:30px;height:30px;border:1px solid #79918d;border-radius:50%;display:grid;place-items:center;color:#e4bd78;font:italic 20px var(--serif)}.topnote{color:#afbfbb;font:11px var(--mono);letter-spacing:.05em}.hero{padding:47px 0 39px}.eyebrow{font:11px var(--mono);letter-spacing:.13em;text-transform:uppercase;color:#9ab5ad;margin-bottom:13px}.hero h1{font:400 clamp(34px,5vw,50px)/1.08 var(--serif);letter-spacing:-.035em;margin:0 0 13px}.hero p{max-width:600px;color:#b5c3bf;margin:0;font-size:15px}.lookup{display:flex;gap:9px;max-width:750px;margin-top:27px}.searchbox{height:58px;background:#fff;border:1px solid #dce4e0;border-radius:7px;padding:0 15px;display:flex;align-items:center;gap:10px;flex:1}.searchbox:focus-within{outline:3px solid #81c2b5;outline-offset:3px}.searchbox input{border:0;outline:0;width:100%;font:18px var(--serif)}.searchbox input::placeholder{color:#98a29f}.searchbtn{border:0;border-radius:7px;background:#e6bd76;color:#182322;font-weight:750;padding:0 22px;cursor:pointer}.searchbtn:focus-visible,.mode:focus-visible,.sample:focus-visible{outline:3px solid #81c2b5;outline-offset:2px}.subrow{max-width:750px;margin-top:12px;display:flex;justify-content:space-between;align-items:center;color:#a8b8b3;font-size:12px;gap:12px}.modes{display:flex;gap:4px;padding:3px;background:#1c2c2f;border-radius:5px}.mode{border:0;border-radius:4px;padding:6px 9px;background:transparent;color:#aabbb5;cursor:pointer}.mode.on{background:#2b4141;color:#fff}.samples{display:flex;gap:8px;align-items:center}.sample{border:0;border-bottom:1px dotted #879d96;background:transparent;color:#d7e2de;padding:0;cursor:pointer;font:italic 14px var(--serif)}main{padding:25px 0 52px}.status{display:flex;justify-content:space-between;gap:12px;color:var(--muted);font-size:12px;margin-bottom:15px}.local{color:#316f61}.resulthead{display:flex;justify-content:space-between;align-items:end;margin-bottom:10px}.resulthead h2{font:400 23px var(--serif);margin:0}.cards{display:grid;gap:10px}.card{background:white;border:1px solid var(--line);border-radius:8px;padding:17px 20px;display:grid;grid-template-columns:190px 1fr;gap:20px}.lemma{font:italic 26px/1.2 var(--serif);color:#153e3b}.principal{margin-top:5px;color:#71807d;font:12px var(--mono)}.pos{display:inline-block;margin-top:12px;padding:3px 8px;border:1px solid #d9e6e0;background:#f2f8f5;border-radius:4px;color:#38675e;text-transform:uppercase;font:10px var(--mono)}.meaning{font:19px/1.4 var(--serif);margin:0 0 9px}.tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}.chip{padding:4px 8px;border-radius:4px;background:#f2f4f2;color:#485654;font-size:11px}.chip.form{background:#e6f2ee;color:#235c52;font-family:var(--mono)}.details{display:flex;flex-wrap:wrap;gap:12px;color:#73807d;font-size:11px}.details span+span{border-left:1px solid var(--line);padding-left:12px}.empty,.notice{border-radius:7px;padding:15px 16px;font-size:13px}.empty{background:#fff;border:1px solid var(--line)}.notice{margin-top:19px;background:#fff8eb;border:1px solid #f0dfbd;color:#66512a}.notice strong{color:#493b1f}footer{border-top:1px solid var(--line);padding:17px 0 28px;color:#72807d;font-size:11px}.foot{display:flex;justify-content:space-between;gap:16px}.foot a{color:#356960}@media(max-width:620px){.shell{padding:0 17px}.top{height:62px}.topnote{display:none}.hero{padding:37px 0 30px}.lookup{gap:7px}.searchbox{height:53px;padding:0 11px}.searchbox input{font-size:16px}.searchbtn{padding:0 14px}.subrow,.status{align-items:flex-start;flex-direction:column}.card{grid-template-columns:1fr;gap:9px;padding:15px}.pos{margin-top:7px}.foot{flex-direction:column}}
-</style></head>
-<body><header class="top"><div class="shell topin"><a class="brand" href="#"><span class="mark">W</span>WHITAKER LATIN</a><a href="composer-prototype.html" style="color:inherit">Compose &amp; study</a></div></header>
-<section class="hero"><div class="shell"><div class="eyebrow">Latin morphology · dictionary</div><h1>Find the form.<br>Understand the word.</h1><p>Look up an inflected Latin form or search English meanings. See the possible grammar, lemma, and definition together.</p><form class="lookup" id="lookup"><label class="searchbox"><span aria-hidden="true">⌕</span><input id="query" autocomplete="off" spellcheck="false" aria-label="Latin or English word" placeholder="Enter a Latin form or English meaning"></label><button class="searchbtn">Look up</button></form><div class="subrow"><div class="modes" role="group" aria-label="Search direction"><button class="mode on" data-mode="latin" aria-pressed="true">Latin → English</button><button class="mode" data-mode="english" aria-pressed="false">English → Latin</button></div><div class="samples">Try <button class="sample" data-word="amo">amō</button><button class="sample" data-word="puellae">puellae</button><button class="sample" data-word="sum">sum</button></div></div></div></section>
-<main class="shell"><div class="status"><span class="local">● Search runs on this device</span><span id="status">Enter a word to begin</span></div><section aria-live="polite"><div class="resulthead"><h2 id="heading">A clearer view of Latin</h2><span id="searchtype"></span></div><div class="cards" id="results"></div></section><aside class="notice"><strong>Preview data.</strong> This build demonstrates the lookup experience with a small illustrative set. Full Whitaker lexicon and morphology data are not connected; results are not complete or authoritative.</aside></main><footer><div class="shell foot"><span>Inspired by William Whitaker’s WORDS (1936–2010).</span><a href="https://mk270.github.io/whitakers-words/">About the original project</a></div></footer>
-<script>
-const rows=[
-{forms:['amo','amō','amās','amas','amat'],lemma:'amō',principal:'amāre · amāvī · amātum',pos:'verb · transitive',meaning:'to love, like, be fond of',tags:['1st person singular present indicative active','2nd person singular present indicative active','3rd person singular present indicative active'],analysisByForm:{amo:['1st person singular present indicative active'],amas:['2nd person singular present indicative active'],amat:['3rd person singular present indicative active']},meta:['Classical','Very common']},
-{forms:['puellae'],lemma:'puella',principal:'puella · puellae · f.',pos:'noun · feminine',meaning:'girl, maiden; young woman',tags:['genitive singular','dative singular','nominative plural','vocative plural'],meta:['Classical','Common']},
-{forms:['puellam'],lemma:'puella',principal:'puella · puellae · f.',pos:'noun · feminine',meaning:'girl, maiden; young woman',tags:['accusative singular'],meta:['Classical','Common']},
-{forms:['puella'],lemma:'puella',principal:'puella · puellae · f.',pos:'noun · feminine',meaning:'girl, maiden; young woman',tags:['nominative singular'],meta:['Classical','Common']},
-{forms:['sum','est'],lemma:'sum',principal:'esse · fuī · futūrus',pos:'verb · intransitive',meaning:'to be, exist; to be present',tags:['1st person singular present indicative active','3rd person singular present indicative active'],analysisByForm:{sum:['1st person singular present indicative active'],est:['3rd person singular present indicative active']},meta:['Classical','Very common']},
-{forms:['rosa','rosae'],lemma:'rosa',principal:'rosa · rosae · f.',pos:'noun · feminine',meaning:'rose',tags:['nominative singular','genitive singular','dative singular','nominative plural'],analysisByForm:{rosa:['nominative singular','vocative singular'],rosae:['genitive singular','dative singular','nominative plural','vocative plural']},meta:['Classical','Common']},
-{forms:['magnus','māgnus'],lemma:'māgnus',principal:'māgna · māgnum',pos:'adjective',meaning:'great, large, mighty; important',tags:['nominative masculine singular'],meta:['Classical','Very common']},
-{forms:['bellum'],lemma:'bellum',principal:'bellī · n.',pos:'noun · neuter',meaning:'war, warfare; battle',tags:['nominative singular','accusative singular','vocative singular'],meta:['Classical','Very common']},
-{forms:['do','dō'],lemma:'dō',principal:'dare · dedī · datum',pos:'verb · transitive',meaning:'to give, grant, offer; to place',tags:['1st person singular present indicative active'],meta:['Classical','Very common']}
-];let mode='latin';const q=document.querySelector('#query'),out=document.querySelector('#results'),heading=document.querySelector('#heading'),status=document.querySelector('#status');const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();function analysesFor(r,form){return r.analysisByForm?.[norm(form)]||r.tags}function render(list,query){heading.textContent=query?`${list.length} matching ${list.length===1?'entry':'entries'} for “${query}”`:'A clearer view of Latin';status.textContent=query?(list.length?'Local preview results':'No match in this preview set'):'Enter a word to begin';out.innerHTML=list.length?list.map(r=>{const forms=mode==='latin'?r.forms.filter(f=>norm(f)===norm(query)):r.forms;return `<article class="card"><div><div class="lemma">${r.lemma}</div><div class="principal">${r.principal}</div><span class="pos">${r.pos}</span></div><div><p class="meaning">${r.meaning}</p>${forms.map(form=>`<div class="tags"><span class="chip form">${form}</span>${analysesFor(r,form).map(t=>`<span class="chip">${t}</span>`).join('')}</div>`).join('')}<div class="details">${r.meta.map(x=>`<span>${x}</span>`).join('')}<span>Illustrative entry</span></div></div></article>`}).join(''):(query?'<div class="empty">No match in this preview set. The complete dictionary is not connected yet.</div>':'<article class="card"><div><div class="lemma">amō</div><div class="principal">amāre · amāvī · amātum</div><span class="pos">verb · transitive</span></div><div><p class="meaning">to love, like, be fond of</p><div class="tags"><span class="chip form">amō</span><span class="chip">1st person singular</span><span class="chip">present</span><span class="chip">indicative</span><span class="chip">active</span></div><div class="details"><span>Classical</span><span>Very common</span><span>Illustrative entry</span></div></div></article>')};function search(value){const s=norm(value);if(!s){render([], '');return}const matches=rows.filter(r=>mode==='latin'?r.forms.some(f=>norm(f)===s):norm(r.meaning).includes(s)||norm(r.lemma).includes(s));render(matches,value)}document.querySelector('#lookup').addEventListener('submit',e=>{e.preventDefault();search(q.value)});q.addEventListener('input',()=>search(q.value));document.querySelectorAll('.mode').forEach(b=>b.addEventListener('click',()=>{mode=b.dataset.mode;document.querySelectorAll('.mode').forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-pressed',String(on))});search(q.value)}));document.addEventListener('click',e=>{if(e.target.matches('.sample')){q.value=e.target.dataset.word;search(q.value);q.focus()}});render([], '');
-</script></body></html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#103f39">
+<title>Open WW · Latin study desk</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to workspace</a>
+<header><div class="row wrap">
+  <a class="brand" href="#lookup"><svg aria-hidden="true" width="38" height="38" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 12Q12 6 3 9V31Q11 28 20 34Q29 28 37 31V9Q27 6 20 12V34M8 15L15 17M8 21L15 23M32 15L25 17M32 21L25 23"/></svg>Open WW</a>
+  <nav aria-label="Workspace"><a href="#lookup">Dictionary</a><a href="#compose">Compose</a><a href="#study">Practice</a><a href="#sources">Sources</a></nav>
+  <button data-open-learning-settings>Preferences</button>
+</div></header>
+<main id="main" class="wrap" tabindex="-1">
+<p id="boot" role="alert">Loading the Latin dictionary… If this message stays here, open the complete Open-WW.html download. Source checkouts need the dictionary build described in README.md.</p>
+<p id="message" role="status"></p>
+<section id="lookup" hidden>
+  <div class="hero">
+    <div class="eyebrow">Latin dictionary</div>
+    <h1>Explore a word</h1>
+    <form id="search">
+      <label for="query" id="query-label">Enter a Latin word or inflected form</label>
+      <div class="row field"><input id="query" lang="la" maxlength="100" autocomplete="off" spellcheck="false" value="puellae"><button class="primary">Look up</button></div>
+      <div class="row"><label>Search <select id="mode"><option value="standard">Latin · allow missing macrons</option><option value="exact">Latin · exact spelling</option><option value="english">English meaning</option></select></label>
+      <div class="row" id="samples"></div></div>
+    </form>
+    <svg class="temple" aria-hidden="true" viewBox="0 0 330 220" fill="none" stroke="currentColor" stroke-width="2">
+      <defs><g id="pillar"><path d="M0 0H36V7H0Z M3 8H33L29 15H7Z M8 16L5 114H31L28 16ZM14 16L12 111M22 16L24 111M2 115H34V121H2Z"/></g></defs>
+      <circle cx="194" cy="86" r="73" fill="#efcc89" stroke="none"/>
+      <path d="M12 195Q66 126 135 149T330 120M5 201Q80 163 165 171T330 155" stroke="#749783"/>
+      <g fill="#f6f2df"><path d="M47 65L165 16L283 65V75H47Z M69 60L165 24L261 60Z"/>
+      <use href="#pillar" x="57" y="76"/><use href="#pillar" x="117" y="76"/><use href="#pillar" x="177" y="76"/><use href="#pillar" x="237" y="76"/>
+      <path d="M42 197H288V204H42Z M30 204H300V211H30Z"/></g><path d="M4 212H326M30 53q8 -5 14 2q5 -9 14 -7M261 24q6 -4 11 2q5 -8 12 -6"/></svg>
+  </div>
+  <p class="muted">A macron (ā) marks a long vowel. Only teaching tables include vowel lengths. Dictionary candidates use a subset of Whitaker’s rules. <a href="#sources">See coverage</a></p>
+  <details class="hint"><summary>How do I read these results?</summary>
+  <p>Start with <i lang="la">puellae</i>. Its dictionary form is <i lang="la">puella</i> (girl). The same spelling can mean “of the girl” or “to the girl”, or refer to more than one girl. The surrounding sentence helps you decide.</p>
+  <p>Open the declension to compare endings. Choose a form to add it to your draft. Under Compose, select any word to see details and move it earlier or later.</p></details>
+  <h2 id="count"  aria-live="polite"></h2><div id="results"></div>
+</section>
+<section id="compose" hidden>
+  <div class="eyebrow">Sentence &amp; paragraph editor</div><h1>Compose</h1>
+  <div class="row"><label>Document <input id="title" maxlength="100"></label><button id="undo">Undo</button><button id="redo">Redo</button><button id="new">New document</button></div>
+  <div class="row"><button id="backup">Save a copy</button><button id="open">Open a copy</button><input hidden type="file" id="file" accept=".json,application/json"><button id="txt">Export text</button><span role="status" id="saveState"></span></div>
+  <p class="hint">Select a word to inspect or move it. Choose a sentence to add words there. Your document stays in this profile. Save a copy before switching devices.</p>
+  <div class="grid">
+  <div><div id="draft"></div>
+  <button id="another">+ Add sentence</button>
+  <form class="paper" id="add">
+    <h2 id="target">Add a word</h2>
+    <label>Language for new words <select id="language"></select></label>
+    <label>Word <input id="word" autocomplete="off" required maxlength="100" dir="auto" list="suggest"></label><datalist id="suggest"></datalist>
+    <label>Meaning or note (optional) <input id="note" maxlength="300" dir="auto"></label>
+    <button class="primary">Add word</button>
+    <p class="muted" id="palette-label"></p><div class="row" id="palette"></div>
+  </form>
+  <h2>Reading draft</h2><div class="paper" id="paragraph"></div></div>
+  <aside class="paper"><h2>Word details</h2><div id="details"></div></aside>
+  </div>
+</section>
+<section id="study" hidden><div class="eyebrow">Practice at your pace</div><h1>Recall a meaning</h1>
+<label>Practice set <select id="deck"></select></label><div id="study-content" class="paper"></div>
+<button id="clear-review">Clear review history</button>
+</section>
+<section id="sources" hidden>
+<div class="eyebrow">Coverage &amp; privacy</div><h1>About this edition</h1>
+<article class="paper">
+<h2>What can I look up?</h2>
+<p id="coverage"></p>
+<p>English search matches text inside dictionary definitions, including historical language and sensitive vocabulary. A stem is part of a word. Some records only have a stem available. Continuation lines may appear separately.</p>
+<p>Latin search uses common noun endings, positive adjectives, selected regular active indicatives and present active infinitives and unchanged words such as conjunctions. The tables show possible forms. Context, exceptions, clitics, irregular verbs and historical variants need further review. The editor does not judge sentences.</p>
+<p>The first declension and present tense teaching examples use editorial vowel marks. All other Latin candidates lack vowel length. Exact means the spelling shown here, ignoring case. Attic Greek, Biblical Hebrew, Aramaic and Old Babylonian Akkadian have small illustrative practice sets. Eight further languages support writing and export only. No automatic analysis is available outside Latin.</p>
+<h2>Where does my work go?</h2>
+<p>One document, review timing and settings can persist in this browser or app profile. Anyone sharing the profile can see them. No account, analytics or paid service is required. Typed recall answers are never saved by the app. Export a copy before clearing data or moving files.</p>
+<p>The hosted edition can check for updates online. Reference links open external sites. The portable file works offline. For shared devices delete your data when finished.</p>
+<button id="erase">Clear local work and settings</button>
+<h2>Attribution</h2><p>Open WW 0.2.0 preview · GPL-2.0-only. Latin data from William Whitaker’s WORDS. Grammar references open Dickinson College Commentaries, Allen and Greenough.</p>
+<p id="revision"></p><pre id="notice"></pre><details><summary>Software license</summary><pre id="license"></pre></details>
+</article></section>
+</main>
+<footer class="wrap row"><span>Open WW · 0.2 preview</span><span id="offline"></span><a href="#sources">Coverage and privacy</a></footer>
+<dialog id="word-editor" aria-labelledby="edit-label">
+<form id="apply-edit">
+<h2 id="edit-label">Edit word</h2>
+<label>Spelling <input dir="auto" id="edit-form" maxlength="100" required></label>
+<label>Meaning or note <input dir="auto" id="edit-note" maxlength="300"></label>
+<button class="primary">Apply changes</button> <button type="button" id="cancel-edit">Cancel</button>
+</form></dialog>
+<dialog id="learning-settings"  aria-labelledby="settings-title"><form method="dialog">
+<h2 id="settings-title">Display and study</h2>
+<label><input type="checkbox" data-learning-preference="focus"> Focus view · hide extra instructions and artwork</label>
+<label><input type="checkbox" data-learning-preference="stepByStep"> Show step-by-step guidance</label>
+<label><input type="checkbox" data-learning-preference="largeText"> Larger text</label>
+<label><input type="checkbox" data-learning-preference="reducedMotion"> Reduce motion</label>
+<label>Spacing <select data-learning-preference="density"><option value="comfortable">Comfortable</option><option value="compact">Compact</option></select></label>
+<p>Stored in your local profile when available.</p>
+<button class="primary">Done</button> <button type="button" data-reset-learning-preferences>Reset preferences</button></form></dialog>
+<script src="words.js"></script>
+<script src="engine.js"></script>
+<script src="learning.js"></script>
+<script src="app.js"></script>
+</body></html>

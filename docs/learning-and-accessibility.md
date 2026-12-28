@@ -8,7 +8,7 @@ This design follows Universal Design for Learning guidance by offering flexible 
 
 ## Implemented slice
 
-- Web composition prototype and Tauri desktop prototype share the same preference and review module.
+- Browser and desktop use the same site, preference controls and review module.
 - A short recall round asks the learner to compare an answer with a sample record's gloss. It explains that string comparison is not a translation check or language assessment.
 - A learner can reveal the sample gloss, mark “I recalled it,” or request an earlier review. Remembered entries advance through 1, 3, 7, and 14 day intervals. The schedule is a simple deterministic default, not an empirically tuned or adaptive model.
 - Custom or glossless entries are excluded from review.
@@ -18,7 +18,7 @@ This design follows Universal Design for Learning guidance by offering flexible 
 
 ## Evidence and limits
 
-This is an interaction prototype. Its vocabulary records are illustrative and must not be treated as verified definitions, morphology, or instruction. The practice interface only compares text to an illustrative gloss. Before it becomes a teaching product, each language pack needs expert review, stable source citations, dialect/period scope, licensing checks, and tests against a documented reference set. The current intervals are a transparent starting policy, not a claim of optimal scheduling.
+The recall widget uses sample data. Its vocabulary records are illustrative and must not be treated as verified definitions, morphology, or instruction. The practice interface only compares text to an illustrative gloss. Before it becomes a teaching product, each language pack needs expert review, stable source citations, dialect/period scope, licensing checks, and tests against a documented reference set. The current intervals are a transparent starting policy, not a claim of optimal scheduling.
 
 No clinical or educational profile is collected. These controls may help some people, including people who prefer lower distraction or reduced sensory load, but they do not diagnose, accommodate every person, or guarantee accessibility. Accessibility conformance has not been audited; WCAG 2.2 AA verification and user testing remain open work. Conduct participatory testing with students, including disabled learners, and let participants control what they disclose.
 
@@ -32,7 +32,7 @@ No clinical or educational profile is collected. These controls may help some pe
 ## Next gates
 
 1. Test interaction and comprehension with students and accessibility specialists; record findings without requiring diagnostic disclosure.
-2. Run keyboard-only, screen-reader, zoom/reflow, contrast, motion, and WCAG 2.2 AA checks on both prototypes.
+2. Run keyboard-only, screen-reader, zoom/reflow, contrast, motion, and WCAG 2.2 AA checks on each supported browser and desktop platform.
 3. Replace illustrative records with individually reviewed, openly licensed sources and link each study item to its edition and entry provenance.
 4. Evaluate the review schedule against a defined pedagogical goal and learner feedback before presenting it as an instructional recommendation.
 5. Document export, reset, retention, and profile-isolation behavior before adding synchronization or accounts.
