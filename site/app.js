@@ -1,5 +1,5 @@
 'use strict';
-if (globalThis.Words && globalThis.Languages && globalThis.wwRefs) {
+if (globalThis.Words && globalThis.Languages && globalThis.wwRefs && globalThis.Support && globalThis.wwEnglish) {
   const $ = id => document.getElementById(id);
   const {validate,normalize} = Words;
   const {packs,lookup,fold} = Languages;
@@ -46,6 +46,7 @@ if (globalThis.Words && globalThis.Languages && globalThis.wwRefs) {
     la:['Latin', [['puella','girl, maiden'],['rosam','rose'],['amat','loves, likes'],['librum','book'],['videt','sees'],['bellum','war, battle'],['bonus','good'],['amicus','friend']]],
     grc:['Attic Greek',[...packs.grc.tables.map(t=>[t.lemma,t.gloss]),['γράφει','writes']]],
     hbo:['Biblical Hebrew',packs.hbo.tables.map(t=>[t.lemma,t.gloss])],
+    [Support.koine]:['Koine Greek · reading help',[['λόγος','word'],['ἀρχῇ','beginning'],['ἦν','was'],['ζωὴ','life'],['Ἐν','in'],['αὐτῷ','him']]],
     arc:['Aramaic · sample',[['מַלְכָּא','king'],['שְׁמָא','name']]],
     akk:['Old Babylonian Akkadian · sample',[['šarrum','king'],['awīlum','person, man']]]
   };
@@ -61,6 +62,7 @@ if (globalThis.Words && globalThis.Languages && globalThis.wwRefs) {
   $('deck').add(new Option('My draft · recognized examples','draft'));
   for(const [name,ids] of [
     ['Dictionary, writing and practice',['la','grc','hbo']],
+    ['Reading help, writing and practice',[Support.koine]],
     ['Writing and sample practice',['arc','akk']],
     ['Writing and export only',Object.keys(sets).filter(id=>sets[id][1].length===0)]
   ]) {
@@ -263,8 +265,106 @@ if (globalThis.Words && globalThis.Languages && globalThis.wwRefs) {
     card.append(left,right);
     return card;
   }
+  function englishOptions(list,value) {
+    list.replaceChildren(...Support.suggest(value).map(word=>new Option(word,word)));
+  }
+  function candidatesFor(lang,value,sense,root,compose) {
+    root.replaceChildren();
+    const results=Support.candidates(lang,value,sense,compose?6:8);
+    if(!results.length) {
+      root.append(make('p',sense?'No editorial concept link in this edition. This does not mean the language lacked the concept. Try literal dictionary search.':'No literal gloss match. Try another word or choose an English sense.'));
+      return;
+    }
+    const grid=make('div',undefined,'ranked');
+    for(const {entry,via,level,direct} of results) {
+      const b=button('',()=>{
+        if(compose) {
+          $('word').value=entry.lemma;
+          if(!$('note').value.trim()) $('note').value=short('Candidate · '+via+' · '+(entry.file?entry.id+' '+entry.file:entry.id?'WORDS line '+entry.id:'editorial grammar example')+(sense?' · WordNet '+sense.id:''),300);
+          $('word').focus();
+          $('word').oninput();
+        } else showWord(entry.lemma,lang);
+      });
+      const title=make('strong');
+      title.append(script(entry.lemma,lang));
+      b.append(title,make('small',level+' · '+via),make('span',short(preview(entry),86)));
+      const group=make('div',undefined,'ranked-item');
+      group.append(b,source(entry));
+      if(entry.section) group.append(make('br'),grammar(entry.section));
+      grid.append(group);
+    }
+    root.append(make('p',compose?'Choose a form, then review it before adding.':'Select a headword to check its source and other meanings.','muted'),grid);
+  }
+  function explainEnglish(value) {
+    const english=$('mode').value==='english';
+    $('sense-panel').hidden=!english||!value;
+    englishOptions($('query-suggestions'),english?value:'');
+    if(!english||!value) {$('results').hidden=$('count').hidden=false;return;}
+    const list=Support.meanings(value);
+    $('sense-label').hidden=!list.length;
+    $('sense').replaceChildren(new Option('Search only what I typed',''),
+      ...list.map((item,i)=>new Option((i+1)+' · '+item.part+' · '+short(item.gloss,65),String(i))));
+    function showSense() {
+      const sense=list[$('sense').value];
+      const info=$('sense-definition');
+      info.replaceChildren();
+      if(sense) info.append(make('p',sense.gloss),make('p','In this sense · '+sense.terms.join(', '),'muted'));
+      else info.append(make('p',list.length?'Choose from '+list.length+' English senses to see available editorial concept links.':'No entry in this English edition. Searching dictionary text directly.','muted'));
+      candidatesFor(target,value,sense,$('related'),false);
+      $('results').hidden=!!sense;
+      $('count').hidden=!!sense;
+    }
+    $('sense').onchange=showSense;
+    showSense();
+  }
+  function short(text,n=44) {
+    return text.length>n?text.slice(0,n-1)+'…':text;
+  }
+  function gloss(w,hits) {
+    if(w.note) return 'Note · '+short(w.note);
+    const ex=Support.example(w.lang,w.form);
+    const distinct=new Set(hits.filter(h=>!h.file).map(h=>h.lemma+' · '+h.gloss));
+    if(distinct.size>1 || (!distinct.size && hits.length>1)) return 'Multiple possible meanings';
+    const first=hits[0];
+    if(ex) return 'Example · '+ex.meaning;
+    if(!first) return 'Add a meaning';
+    if(first.file && first.lang==='grc' && !first.excerpt) return 'See Greek entry';
+    return 'Possible · '+short(preview(first).split(/[;·]/)[0].trim()||preview(first));
+  }
+  function aid(w) {
+    const text=Support.reading(w.lang,w.form);
+    if(!text) return null;
+    const node=make('span',text,'reading-aid');
+    node.dir='ltr';
+    node.title=w.lang==='hbo'?'Consonant guide':'Approximate letter guide';
+    return node;
+  }
+  function usage(w,hits) {
+    const box=make('section',undefined,'usage');
+    const example=Support.example(w.lang,w.form);
+    if(example) {
+      box.append(make('h3','Example of usage (not your sentence)'),script(example.text,w.lang),make('p',example.translation,'translation'),
+        make('p',example.help),example.url?link(example.credit,example.url):make('small','Open WW teaching example'));
+      return box;
+    }
+    const hit=hits[0];
+    if(hit?.matches?.length) {
+      box.append(make('h3','Compare forms'),script(w.form,w.lang), ' · '+hit.matches.map(m=>m.label).join(' / '),
+        make('p','Look for the dictionary form below. Compare the ending with other forms before choosing a meaning.'));
+      return box;
+    }
+    if(hit?.file) {
+      box.append(make('h3','Check usage'),make('p','Read the entry below. Look for the surrounding words or a cited passage before deciding which meaning fits.'));
+      const details=make('details');
+      details.append(make('summary','Read source entry'),article(hit));
+      box.append(details);
+      return box;
+    }
+    return null;
+  }
   function search() {
     const value=$('query').value.trim();
+    explainEnglish(value);
     const hits=lookup(target,value,$('mode').value,21);
     const heading=!value?'Choose an example to begin':!hits.length?'No match. Try a headword or change search mode.':
       (hits.length>20?'First 20 matches':hits.length+(hits.length===1?' match':' matches'))+' for ';
@@ -413,14 +513,20 @@ if (globalThis.Words && globalThis.Languages && globalThis.wwRefs) {
     const tokens=make('div',undefined,'tokens row');
     const rtl=s.words[0]?.lang==='hbo';
     tokens.dir=rtl?'rtl':'ltr';
-    if(!s.words.length) tokens.append('Empty sentence');
+    if(!s.words.length) tokens.append('Start with an example below or type a word.');
     s.words.forEach((w,j)=>{
       const token=button('',()=>choose(i,j));
       const form=make('bdi',w.form);
       form.lang=w.lang;
-      const hit=analyze(w)[0];
-      const label=hit?hit.type+(hit.file?' · headword':' · possible'):w.lang==='la'||packs[w.lang]?'Unanalyzed':sets[w.lang][0];
-      token.append(form,make('small',label,'tag '+(hit?.type||'')));
+      const hits=analyze(w),hit=hits[0];
+      const label=hit?(new Set(hits.filter(h=>!h.file).map(h=>h.type)).size>1?'Multiple readings':hit.type+(hit.file?' · headword':' · possible')):w.lang==='la'||packs[w.lang]?'Unanalyzed':sets[w.lang][0];
+      const hint=make('span',gloss(w,hits),'gloss');
+      hint.dir='auto';
+      token.append(form);
+      const reading=aid(w);
+      if($('show-reading').checked && reading) token.append(reading);
+      if($('show-gloss').checked) token.append(hint);
+      token.append(make('small',label,'tag '+(hit?.type||'')));
       token.id='word-'+i+'-'+j;
       token.draggable=true;
       token.setAttribute('aria-pressed',String(active===i&&selected===j));
@@ -449,7 +555,7 @@ if (globalThis.Words && globalThis.Languages && globalThis.wwRefs) {
         $('edit-note').value=word.note;
         $('word-editor').showModal();
       });
-      controls.append(earlier,later,edit,button('Remove word',()=>commit(d=>{
+      controls.append(button('Word help',()=>$('inspector').focus(),'jump-help'),earlier,later,edit,button('Remove word',()=>commit(d=>{
         const list=d.sentences[i].words;
         list.splice(selected,1);
         selected=Math.max(0,Math.min(selected,list.length-1));
@@ -468,7 +574,16 @@ if (globalThis.Words && globalThis.Languages && globalThis.wwRefs) {
   function analyze({form,lang}) {
     const key=lang+':'+form;
     if(cache.size>1000) cache.clear();
-    if(!cache.has(key)) cache.set(key,lookup(lang,form,'standard',5));
+    if(!cache.has(key)) {
+      // A cross-period dictionary can help Koine readers. Never apply Attic tables to Koine.
+      let hits;
+      if(lang===Support.koine) hits=lookup('grc',form,'exact',20).filter(h=>h.file && normalize(h.lemma)===normalize(form));
+      else if(packs[lang]) {
+        const marked=lookup(lang,form,'exact',5);
+        hits=/\p{M}/u.test(form.normalize('NFD'))&&marked.length?marked:lookup(lang,form,'standard',5);
+      } else hits=lookup(lang,form,'standard',5);
+      cache.set(key,hits);
+    }
     return cache.get(key);
   }
   function draw(focus) {
@@ -482,30 +597,66 @@ if (globalThis.Words && globalThis.Languages && globalThis.wwRefs) {
       const p=make('p',undefined,'reading');
       p.dir=s.words[0].lang==='hbo'?'rtl':'ltr';
       s.words.forEach(w=>{const b=make('bdi',w.form);b.lang=w.lang;p.append(b,' ');});
-      return p;
+      const group=make('div');group.append(p);
+      if($('show-gloss').checked && s.words.every(w=>w.lang===s.words[0].lang)) {
+        const ex=(Support.examples[s.words[0].lang]||[]).find(row=>normalize(row[0])===normalize(plain(s)));
+        if(ex) {
+          group.append(make('p','Example translation · '+ex[1],'muted'));
+          group.append(ex[5]?link(ex[4],ex[5]):make('small','Open WW editorial example · not independently reviewed'));
+        }
+      }
+      return group;
     }));
     const w=doc.sentences[active].words[selected], details=$('details');
     details.replaceChildren();
     if(w){
       const b=make('bdi',w.form);
       b.lang=w.lang;
-      details.append(b,make('p',sets[w.lang][0],'muted'));
-      if(w.note) details.append(make('p',w.note));
-      const hits=analyze(w);
-      if(!hits.length) details.append('No automatic analysis available.');
-      else {
-        for(const h of hits.slice(0,2)) {
-          const title=make('h3');
-          title.append(script(h.lemma,w.lang),' · '+h.type);
-          details.append(title);
-          if(h.matches) details.append(make('p',h.matches.map(m=>m.label).join(' / ')));
-          details.append(make('p',preview(h)),source(h));
-        }
-        details.append(make('p','Possible readings only.','muted'),button('See dictionary',()=>showWord(w.form,w.lang)));
+      const title=make('h2');
+      title.append(b);
+      details.append(title);
+      const reading=aid(w);
+      if(reading && $('show-reading').checked) {
+        details.append(reading,make('small',w.lang==='hbo'?' · consonants only':' · letter guide'));
       }
+      details.append(make('p',sets[w.lang][0],'muted'));
+      const hits=analyze(w);
+      const answer=make('div');
+      answer.hidden=!$('show-gloss').checked;
+      if(answer.hidden) {
+        const reveal=button('Reveal meaning',()=>{
+          answer.hidden=false;
+          reveal.hidden=true;
+          answer.tabIndex=-1;
+          answer.focus();
+        },'primary');
+        details.append(make('p','Can you recall a meaning?'),reveal);
+      }
+      details.append(answer);
+      if(w.note) answer.append(make('p','Your note · '+w.note));
+      const example=Support.example(w.lang,w.form);
+      if(example || hits.length) answer.append(make('p',gloss({...w,note:''},hits),'meaning'));
+      const context=usage(w,hits);
+      if(context) answer.append(context);
+      if(!hits.length && !example && !w.note) answer.append(make('p','No matching entry. Try a headword or choose Edit word to add a note.'));
+      if(hits.length) {
+        answer.append(make('h3','Possible readings'));
+        if(w.lang===Support.koine) answer.append(make('p','LSJ covers several periods. Check the passage for Koine usage.','muted'));
+        for(const h of hits) {
+          const heading=make('h4');
+          heading.append(script(h.lemma,w.lang),' · '+h.type);
+          answer.append(heading);
+          if(h.matches) answer.append(make('p',h.matches.map(m=>m.label).join(' / ')));
+          answer.append(make('p',preview(h)),source(h));
+        }
+        if(w.lang!==Support.koine) answer.append(make('p'),button('See dictionary',()=>showWord(w.form,w.lang)));
+      }
+      const back=button('Back to word',()=>$('word-'+active+'-'+selected)?.focus(),'jump-help');
+      details.append(back);
     } else details.append('Select a word for details.');
     if(focus) $(focus)?.focus();
   }
+  $('show-reading').onchange=$('show-gloss').onchange=()=>{draw();renderPalette();};
   $('apply-edit').onsubmit=e=>{
     e.preventDefault();
     if(!$('edit-form').value.trim()) { $('edit-form').focus(); return; }
@@ -534,12 +685,38 @@ if (globalThis.Words && globalThis.Languages && globalThis.wwRefs) {
     const [label,entries]=currentSet();
     const lang=$('language').value;
     $('word').lang=lang;
+    $('find-english').hidden=!Support.capability(lang).dictionary;
+    $('english-word').value='';
+    $('choices').replaceChildren();
+    $('compose-sense-label').hidden=true;
     $('word').maxLength=packs[lang]?256:100;
-    $('palette-label').textContent=entries.length?label+' · add an example':label+'. Type or paste a word in your preferred script.';
-    $('palette').replaceChildren(...entries.map(([form,note])=>wordButton(form,lang,()=>insert(form,lang,note))));
+    renderPalette();
     $('suggest').replaceChildren(...entries.map(([form])=>new Option(form,form)));
   }
+  function renderPalette(){
+    const [label,entries]=currentSet(),lang=$('language').value;
+    $('palette-label').textContent=entries.length?label+' · add an example':label+'. Type or paste a word in your preferred script.';
+    $('palette').replaceChildren(...entries.map(([form,note])=>{
+      const b=button('',()=>insert(form,lang,note));
+      b.append(script(form,lang));
+      if($('show-gloss').checked) b.append(make('small',short(note,26)));
+      const reading=Support.reading(lang,form);
+      if(reading && $('show-reading').checked) b.title=reading;
+      return b;
+    }));
+  }
   $('language').onchange=palette;
+  $('english-word').oninput=()=>{
+    const value=$('english-word').value.trim();
+    englishOptions($('word-completions'),value);
+    $('choices').replaceChildren();
+    const senses=Support.meanings(value);
+    $('compose-sense-label').hidden=!senses.length;
+    $('compose-sense').replaceChildren(new Option('Literal gloss only',''),...senses.map((s,i)=>new Option(s.part+' · '+short(s.gloss,80),String(i))));
+    const refresh=()=>{if(value.length>=2) candidatesFor($('language').value,value,senses[$('compose-sense').value],$('choices'),true);};
+    $('compose-sense').onchange=refresh;refresh();
+  };
+  $('english-word').onkeydown=e=>{if(e.key==='Enter') e.preventDefault();};
   $('word').oninput=()=>{
     const lang=$('language').value;
     if(lang!=='la' && !packs[lang]) return;
@@ -550,7 +727,7 @@ if (globalThis.Words && globalThis.Languages && globalThis.wwRefs) {
   const study=mountReviewWidget($('study-content'),()=>{
     const deck=$('deck').value;
     const examples=Object.entries(sets).flatMap(([lang,[,items]])=>items.map(([form,gloss])=>({form,gloss,lang,id:lang+':'+form})));
-    return examples.filter(e=>deck==='draft'?doc.sentences.some(s=>s.words.some(w=>w.lang===e.lang&&(packs[e.lang]?fold(w.form)===fold(e.form):normalize(w.form)===normalize(e.form)))):e.lang===deck);
+    return examples.filter(e=>deck==='draft'?doc.sentences.some(s=>s.words.some(w=>Support.samePractice(w,e))):e.lang===deck);
   },()=>$('deck').selectedOptions[0].textContent);
   $('deck').onchange=()=>study.reset();
   $('clear-review').onclick=()=>{
@@ -614,6 +791,7 @@ if (globalThis.Words && globalThis.Languages && globalThis.wwRefs) {
   $('advance').onclick=()=>tourStep(step+1);
   $('previous').onclick=()=>tourStep(step-1);
   $('stop-tour').onclick=stopTour;
+  $('wordnet-license').textContent=wwEnglish.notice;
   $('reference-notice').textContent=wwRefs.notice;
   let saved;
   try { saved=localStorage.getItem(targetKey); } catch {}

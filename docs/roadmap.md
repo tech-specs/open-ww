@@ -47,3 +47,12 @@ Further speculative UI changes have lower expected value than observing students
 Require an edition, revision, redistribution terms, notices, data checksums, named reviewer, documented variety, script and period, and reversible storage of original text. Link rules to references and attestations to passages. Track false positives, missing alternatives, coverage and latency on held-out material. Show uncertainty and keep custom notes separate. An optional comparison view should show dated excerpts and evidence for each link, never infer migration from similar spellings.
 
 See the [source candidates and constraints](multilingual-composition-workbench.md) and the [original design brief](product-and-engineering-plan.md). The [current inventory](project-status.md) takes precedence for delivered behavior.
+
+## 0.3–1.0 implementation gates
+
+- **Now:** stabilize Latin, Attic Greek and Biblical Hebrew. Complete responsive bilingual Compose, exact practice identity, source-linked concepts and reproducible release candidates; benchmark on ordinary hardware and obtain independent linguistic and accessibility review.
+- **Next:** expand independently evaluated morphology and syntax, define versioned language-pack contracts and structured JSON/CoNLL-U exchange. Pilot Koine Greek, Biblical Aramaic and Classical Syriac; each has separate source and license gates.
+- **Later:** Old Babylonian Akkadian, Sumerian, Ugaritic and other ancient languages; Classical Chinese, Germanic languages and modern German/Chinese translation. Historical maps and encyclopedic assets are optional, source-attributed packs, not current capabilities.
+- **General availability:** clean platform installs/upgrades, signatures, license inventory and SBOM/attestations, privacy validation, accessible onboarding and actual learner evaluation.
+
+See [linguistic methods](linguistic-methodology.md) and [Contributing](../CONTRIBUTING.md). Do not interpret this roadmap as a promise of complete lexicon coverage or automatic translation.

@@ -6,6 +6,7 @@ from pathlib import Path
 import subprocess
 import struct
 import lexica
+import english
 
 root = Path(__file__).resolve().parents[1]
 site = root / "site"
@@ -72,8 +73,9 @@ encoded = json.dumps(pack, ensure_ascii=True, separators=(",", ":")).replace("<"
 print(f"{len(rows)} dictionary rows, {len(rules)} inflection rules")
 
 lexica.generate(site, Path(os.getenv("WW_CACHE", out / "source")))
+english_notice = english.generate(site, Path(os.getenv("WW_CACHE", out / "source")))
 html = (site / "index.html").read_text(encoding="utf8")
-for file in ["words.js", "engine.js", "references.js", "languages.js", "learning.js", "app.js"]:
+for file in ["words.js", "engine.js", "references.js", "languages.js", "english-data.js", "support.js", "learning.js", "app.js"]:
     code = (site / file).read_text(encoding="utf8")
     html = html.replace(f'<script src="{file}"></script>', "<script>" + code + "</script>")
 css = (site / "app.css").read_text(encoding="utf8")
@@ -87,7 +89,7 @@ png = (icons / "icon.png").read_bytes()
 (site / "icon.png").write_bytes(png)
 # Single 512 px PNG representation for the macOS bundle.
 (icons / "icon.icns").write_bytes(struct.pack(">4sI4sI", b"icns", len(png)+16, b"ic09", len(png)+8) + png)
-files = ["index.html", "app.css", "words.js", "engine.js", "references.js", "languages.js", "learning.js", "app.js",
+files = ["index.html", "app.css", "words.js", "engine.js", "references.js", "languages.js", "english-data.js", "support.js", "learning.js", "app.js",
          "manifest.webmanifest", "icon.png", "icon-192.png", "download.html", "download.js"]
 template = (root / "tools/sw.js").read_bytes()
 digest = hashlib.sha256(template)
@@ -105,6 +107,6 @@ licenses = [
     "Local web document viewer (reader.rs): MIT",
     (root / "desktop/src-tauri/LICENSE-MIT").read_text(encoding="utf8"),
     (root / "LICENSE").read_text(encoding="utf8"),
-    notice, lexica.notice,
+    notice, lexica.notice, english_notice,
 ]
 (out / "LICENSES.txt").write_bytes("\n\n".join(licenses).encode())

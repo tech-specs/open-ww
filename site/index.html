@@ -34,7 +34,7 @@
     <h1>Explore a word</h1>
     <form id="search">
       <label for="query" id="query-label">Enter a Latin word or inflected form</label>
-      <div class="row field"><input id="query" lang="la" maxlength="100" autocomplete="off" spellcheck="false" value="puellae"><button class="primary">Look up</button></div>
+      <div class="row field"><input id="query" lang="la" maxlength="100" autocomplete="off" spellcheck="false" value="puellae" list="query-suggestions"><datalist id="query-suggestions"></datalist><button class="primary">Look up</button></div>
       <div class="row"><label>Search <select id="mode"><option value="standard">Latin · allow missing macrons</option><option value="exact">Latin · exact spelling</option><option value="english">English meaning</option></select></label>
       <div class="row" id="samples"></div></div>
       <details id="keys" hidden><summary>Type with the on-screen alphabet</summary><p class="muted">Choose letters in reading order. Each goes at the end of the word.</p><div id="keyboard" class="row"></div><button id="backspace" type="button">Remove last letter</button> <button id="clear-query" type="button">Clear word</button></details>
@@ -85,26 +85,40 @@
     <p>These are starting points. Context can change the interpretation. <a href="https://dcc.dickinson.edu/grammar/latin/category-search?field_gl_section_number_value=184" target="_blank" rel="noreferrer">See Allen and Greenough §184</a>.</p>
   </details>
   </div>
+  <section id="sense-panel" class="paper" hidden aria-labelledby="senses-title">
+    <h2 id="senses-title">Explore English meanings</h2>
+    <p>Choose the sense you mean. Related words can suggest other options, but may have different meanings in context.</p>
+    <label id="sense-label">English sense <select id="sense"></select></label>
+    <div id="sense-definition"></div>
+    <div id="related"></div>
+    <p class="muted">English senses from WordNet 3.0 · <a href="#sources">Sources and method</a></p>
+  </section>
   <h2 id="count"   aria-live="polite"></h2><div id="results"></div>
 </section>
 <section id="compose" hidden>
-  <div class="eyebrow">Sentence &amp; paragraph editor</div><h1>Compose</h1>
+  <div class="row compose-header"><h1>Compose</h1><div class="row"><label><input id="show-reading" type="checkbox" checked> Reading aids</label><label><input id="show-gloss" type="checkbox" checked> English hints</label></div></div>
+  <div class="paper tools">
   <div class="row"><label>Document <input id="title" maxlength="100"></label><button id="undo">Undo</button><button id="redo">Redo</button><button id="new">New document</button></div>
   <div class="row"><button id="backup">Save a copy</button><button id="open">Open a copy</button><input hidden type="file" id="file" accept=".json,application/json"><button id="txt">Export text</button><span role="status" id="saveState"></span></div>
-  <p class="hint">Select a word to inspect or move it. Choose a sentence to add words there. Your document stays in this profile. Save a copy before switching devices.</p>
+  </div>
+  <p class="hint">Choose a word to see how it works. Hide English hints to test yourself, then reveal the meaning. Save a copy before switching devices.</p>
   <div class="grid">
-  <div><div id="draft"></div>
+  <div class="workspace"><div id="draft"></div>
   <button id="another">+ Add sentence</button>
   <form class="paper" id="add">
     <h2 id="target">Add a word</h2>
     <label>Language for new words <select id="language"></select></label>
+    <details id="find-english"><summary>Find a word from English</summary>
+      <label>English meaning <input type="search" id="english-word" maxlength="80" list="word-completions" autocomplete="off"></label>
+      <datalist id="word-completions"></datalist><label id="compose-sense-label" hidden>English sense <select id="compose-sense"></select></label><div id="choices" aria-live="polite"></div>
+    </details>
     <label>Word <input id="word" autocomplete="off" required maxlength="100" dir="auto" list="suggest"></label><datalist id="suggest"></datalist>
     <label>Meaning or note (optional) <input id="note" maxlength="300" dir="auto"></label>
     <button class="primary">Add word</button>
     <p class="muted" id="palette-label"></p><div class="row" id="palette"></div>
   </form>
   <h2>Reading draft</h2><div class="paper" id="paragraph"></div></div>
-  <aside class="paper"><h2>Word details</h2><div id="details"></div></aside>
+  <aside id="inspector" class="paper" tabindex="-1" aria-labelledby="inspector-title"><div class="eyebrow" id="inspector-title">Word details</div><div id="details"></div></aside>
   </div>
 </section>
 <section id="study" hidden><div class="eyebrow">Practice at your pace</div><h1>Recall a meaning</h1>
@@ -118,7 +132,12 @@
 <p id="coverage"></p>
 <p>English search matches text inside dictionary definitions, including historical language and sensitive vocabulary. A stem is part of a word. Some records only have a stem available. Continuation lines may appear separately.</p>
 <p>Latin search uses common noun endings, positive adjectives, selected regular active indicatives and present active infinitives and unchanged words such as conjunctions. The tables show possible forms. Context, exceptions, clitics, irregular verbs and historical variants need further review. The editor does not judge sentences.</p>
-<p>The first declension and selected verb examples use editorial vowel marks. All other Latin candidates lack vowel length. Exact means the spelling shown here, ignoring case. Attic Greek and Biblical Hebrew have reference dictionaries and selected teaching forms. A headword match alone cannot establish the grammar of a sentence. Aramaic and Old Babylonian Akkadian have sample practice sets. Eight further languages support writing and export only.</p>
+<p>The first declension and selected verb examples use editorial vowel marks. All other Latin candidates lack vowel length. Exact means the spelling shown here, ignoring case. Attic Greek and Biblical Hebrew have reference dictionaries and selected teaching forms. A headword match alone cannot establish the grammar of a sentence. Aramaic and Old Babylonian Akkadian have sample practice sets. Koine Greek has reading help in Compose. Seven further profiles support writing and export only.</p>
+<h2>English meanings and study aids</h2>
+<p>WordNet 3.0 groups English words by meaning. Choose one meaning before looking for related words. Literal gloss suggestions match complete gloss fragments; they are not translations. Selecting a WordNet sense shows only explicitly linked source records. These few editorial links await independent expert review. Unlinked senses return no candidate rather than inventing one. Compare original entries.</p>
+<p>Reading aids are approximate letter guides. Greek accents are omitted; iota subscript is shown as i. Hebrew shows consonants, distinguishing pointed shin and sin; unpointed shin is marked š/ś. Neither guide is reconstructed pronunciation. An example illustrates one possible use. Glosses are starting points, never an automatic sentence translation. Koine examples use John 1:1 and 1:4, with broader Greek references from LSJ.</p>
+<p><a href="https://wordnet.princeton.edu/" target="_blank" rel="noreferrer">WordNet</a> · G. A. Miller (1995), <i>WordNet: A Lexical Database for English</i>. C. Fellbaum (ed., 1998), <i>WordNet: An Electronic Lexical Database</i>.</p>
+<details><summary>English data license</summary><pre id="wordnet-license"></pre></details>
 <h2>Greek and Hebrew references</h2>
 <p>LSJ covers multiple periods and dialects. Its short previews include words in italics, which may be examples. Expand an entry to read the full text. Strong’s includes proper names and omits entries tagged Aramaic here. Search by English meaning also matches citations and parts of words.</p>
 <p>Reference articles are plain text. Original layout, typographic distinctions and some cross-reference details are lost. Historical definitions can be dated or sensitive. The teaching tables and translations are editorial examples.</p>
@@ -160,6 +179,8 @@
 <script src="engine.js"></script>
 <script src="references.js"></script>
 <script src="languages.js"></script>
+<script src="english-data.js"></script>
+<script src="support.js"></script>
 <script src="learning.js"></script>
 <script src="app.js"></script>
 </body></html>

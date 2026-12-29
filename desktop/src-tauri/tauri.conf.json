@@ -79,6 +79,8 @@
       "../../site/engine.js": "study/engine.js",
       "../../site/references.js": "study/references.js",
       "../../site/languages.js": "study/languages.js",
+      "../../site/english-data.js": "study/english-data.js",
+      "../../site/support.js": "study/support.js",
       "../../site/app.js": "study/app.js",
       "../../site/manifest.webmanifest": "study/manifest.webmanifest",
       "../../site/icon.png": "study/icon.png",

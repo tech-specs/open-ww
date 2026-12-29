@@ -119,3 +119,75 @@ header .row .row{padding:0}
 .tag.Reference{background:#f3e8f6;color:#62386b}
 #page-entries summary,#reference-panel summary{min-height:44px}
 #reference-panel .paper{padding-block:.65rem}
+/* Keep editors, reference text and controls readable at narrow widths and high zoom. */
+.wrap,.row,form,section,aside,details,.grid>*{min-width:0;overflow-wrap:anywhere}
+.row>*{max-width:100%}
+h4{margin:1em 0 .35em}
+button,summary{overflow-wrap:anywhere;white-space:normal}
+select{white-space:nowrap;text-overflow:ellipsis}
+article,dialog,header,footer{overflow-wrap:anywhere}
+#compose .compose-header{justify-content:space-between;margin:0}
+.compose-header h1{margin:0}
+.compose-header label{font-size:.94em}
+#compose .tools{padding:.65em 1em;margin:.9rem 0}
+#compose .tools .row{margin:0;gap:.45rem}
+#compose .tools .row:first-child{margin-bottom:.6em}
+.tools label{display:flex;gap:.6em;align-items:center;flex:1 1 15rem;margin:0}
+.tools input{flex:1}
+.workspace{display:grid;grid-template-columns:minmax(0,1fr)}
+#draft>section:first-child,#inspector{margin-top:0}
+#draft>section{padding:1rem}
+#draft .tokens{gap:.6rem;align-items:stretch;margin:1rem 0}
+.tokens button{display:flex;flex-direction:column;align-items:flex-start;gap:.18em;flex:1 1 8.4rem;padding:.65em .8em}
+.tokens button>*{max-width:100%;overflow-wrap:anywhere}
+.tokens button bdi{font-size:1.55em;line-height:1.4}
+.tokens button .tag{margin-top:auto;font-size:.74em}
+.gloss{font-size:.95em;margin-bottom:.3em;line-height:1.35}
+.reading-aid{font-style:italic;color:#415e57;font-size:.95em;font-weight:450;unicode-bidi:isolate}
+#inspector{position:sticky;top:1rem;max-height:calc(100dvh - 2rem);overflow-y:auto;scroll-margin:1rem}
+#details h2{font-size:2.1em;margin:.18em 0}
+#details .meaning{font:1.45em/1.3 Georgia,serif}
+#details p{margin:.4em 0 .65em}
+.usage{border-left:3px solid #af7626;background:#f8f2df;padding:.9rem;margin:1rem 0}
+.usage bdi{display:block;font:1.4em/1.6 Georgia,serif}
+.usage .translation{font-weight:650}
+.usage small{color:#415e57}
+#another{justify-self:start}
+#palette{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(8.5rem,100%),1fr));gap:.5em}
+#palette bdi{font:1.2em/1.55 Georgia,serif}
+#palette small,.ranked small{display:block;font-weight:450}
+.ranked{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(14rem,100%),1fr));gap:.6rem}
+.ranked button{display:flex;flex-direction:column;gap:.4em;text-align:start;min-width:0;font-weight:400;padding:.8em}
+.ranked button>*{max-width:100%;overflow-wrap:anywhere}
+.ranked button strong{font:1.45em/1.35 Georgia,serif}
+.ranked button small{background:#e1ede5;color:#175247;padding:.15em .45em;border-radius:.25em}
+#sense{width:100%;display:block}
+#sense-panel{border-top:4px solid var(--green)}
+#find-english{padding:.4rem .9rem;background:#edf3ed;border-radius:.6rem}
+#add{min-width:0}
+.jump-help{display:none}
+body[data-focus=true] #palette,body[data-focus=true] #palette-label{display:none}
+@media(max-width:860px),(max-height:540px){
+ #inspector{position:static;max-height:none}
+ .jump-help{display:inline-block}
+}
+@media(max-width:620px){
+ main{padding-top:1rem}
+ #compose .tools .row button{flex:1 1 6rem}
+ .tools label{flex-basis:100%;flex-wrap:wrap}
+ .tools input{flex-basis:10rem}
+ #title{width:100%}
+ .study-bar{gap:.35rem}
+ .study-bar select{flex:1 1 10em}
+ #target-hint{font-size:.87em}
+ #draft>section{padding:.75rem}
+ #draft .row button{flex:1 1 7rem}
+ #draft .tokens button{flex-basis:7.5rem}
+ #compose .row{margin-right:0}
+ #palette{grid-template-columns:repeat(auto-fit,minmax(min(7em,100%),1fr))}
+ #compose .compose-header .row{gap:.35em}
+ #add select,#deck,#mode{width:100%}
+ #compose .compose-header label{margin:0}
+}
+
+.ranked-item{min-width:0;display:flex;flex-direction:column;gap:.25rem}.ranked-item button{width:100%;flex:1}.ranked-item>a{font-size:.875em;overflow-wrap:anywhere}.ranked-item br{display:none}

@@ -44,3 +44,9 @@ Keep each lemma, Strong number, proper-name indication, explanation, translation
 - The two English renderings, guidance and limited form tables are editorial. They have not had independent specialist review. No complete grammar, extra biblical corpus or encyclopedia is imported.
 
 Lookup folds case and Unicode combining marks and equates final and medial sigma. Exact spelling retains marks after canonical normalization and case folding. Prefix browsing uses the folded key, ordered by UTF-16 code units. This is a search order, not a critical edition’s collation. Full text is displayed as plain text without the original typography or interactive apparatus. Search keys never replace the characters saved in a draft.
+
+## English WordNet 3.0
+
+Princeton University, WordNet 3.0 (2006); [official source](https://wordnet.princeton.edu/), [license](https://wordnet.princeton.edu/license-and-commercial-use), [archive](https://wordnetcode.princeton.edu/3.0/WordNet-3.0.tar.gz), SHA-256 `640db279c949a88f61f851dd54ebbb22d003f8b90b85267042ef85a3781d3a52`. The importer reads only the regular dictionary data/exception files and license after checking the archive digest. No executable upstream code is run. The index includes nouns, verbs, adjectives and adverbs, with case normalized for lookup; common function words, contemporary vocabulary and contextual meanings are incomplete. It does not contain 147,306 independent translations. Synset identifiers are edition-specific.
+
+The separate WordNet data license is reproduced in the app and distribution notice. Editorial concept links combine a WordNet synset ID with an exact WORDS row or LSJ/Strong source ID and source line. These links are illustrative, not independently reviewed; no broad multilingual equivalence is claimed. The older literal English dictionary search is separate. See [methodology](linguistic-methodology.md).

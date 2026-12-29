@@ -10,6 +10,10 @@ Use **Target language** to choose Latin, Attic Greek or Biblical Hebrew. Select 
 
 This branch contains the next version. The 0.2 packages below predate the new dictionaries. To try a successful preview build while signed in to GitHub, open the [desktop build runs](https://github.com/tech-specs/open-ww/actions/workflows/desktop-ci.yml), select the run for this change, and download **Open-WW-portable** from **Artifacts**. Unzip it and open **Open-WW.html**. Preview artifacts expire after seven days.
 
+### New Compose and English explorer (development)
+
+In Compose, enable or hide English hints and reading aids. Open **Find a word from English**, enter a word, and choose an English sense. The full WordNet 3.0 index contains 147,306 indexed forms and 117,659 synsets; the editorial cross-language links are deliberately small and unreviewed. Unlinked senses abstain. Literal gloss matches are not translations. Select a candidate, review the original dictionary source and edit the word or optional note before adding. See [linguistic methods](docs/linguistic-methodology.md).
+
 ## Published 0.2 beta
 
 1. Download **[Open-WW.html](https://github.com/tech-specs/open-ww/releases/download/v0.2.0-beta.1/Open-WW.html)** or choose a [desktop package](https://github.com/tech-specs/open-ww/releases/tag/v0.2.0-beta.1). Use the HTML file if unsure. Start with **Quick tour** and adjust **Preferences** as needed.
@@ -37,7 +41,7 @@ The browser file is the first choice for this preview. [Native packages](docs/de
 
 ## Build from source
 
-Use Python 3.10+, curl and Node 22+ in the repository root. Run these commands in a POSIX shell. The first build fetches 89 checksum-pinned data files, roughly 120 MB. Subsequent builds reuse the local cache. The 0.2 source archive lacks the new reference files. On Windows, use Git Bash with Python available as python3, or run the build with py -3 and use node --test for unit tests.
+Use Python 3.10+, curl and Node 22+ in the repository root. Run these commands in a POSIX shell. The first build fetches 90 checksum-pinned data files, including the WordNet archive. Subsequent builds reuse the local cache. The 0.2 source archive lacks the new reference files. CI assembles review-only checksummed candidates; no automatic publication occurs. On Windows, use Git Bash with Python available as python3, or run the build with py -3 and use node --test for unit tests.
 
 ```sh
 python3 tools/build.py

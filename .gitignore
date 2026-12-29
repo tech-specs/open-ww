@@ -9,3 +9,4 @@ site/icon.png
 desktop/src-tauri/icons/icon.icns
 __pycache__/
 site/references.js
+site/english-data.js
