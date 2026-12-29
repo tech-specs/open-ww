@@ -108,16 +108,19 @@ globalThis.Languages = (() => {
       // Search literal text only. Do not turn student input into a regular expression.
       const needle=query.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
       const pattern=new RegExp(needle,'i');
-      const primary=[],secondary=[],mentions=[];
+      // A short meaning such as "king" must outrank "making" or "kingdom".
+      const firstSense=new RegExp('^(?:(?:a|an|the|to) )?'+needle+'(?=$|[,.;:·]| [·(])','i');
+      const whole=new RegExp('(?:^|[^a-z])'+needle+'(?=$|[^a-z])','i');
+      const ranks=[[],[],[],[]];
       for(const row of rows) {
-        const lead=lang==='grc'?row[4]:row[5].slice(0,80);
-        const rank=pattern.exec(lead)?.index;
-        if(rank!==undefined && rank<=3) primary.push(row);
-        else if(rank!==undefined && secondary.length<limit) secondary.push(row);
-        else if(mentions.length<limit && pattern.test(row[5])) mentions.push(row);
-        if(primary.length>=limit) break;
+        const lead=lang==='grc'?row[4]:row[5];
+        if(firstSense.test(lead)) ranks[0].push(row);
+        else if(ranks[1].length<limit && whole.test(lead)) ranks[1].push(row);
+        else if(ranks[2].length<limit && whole.test(row[5])) ranks[2].push(row);
+        else if(ranks[3].length<limit && pattern.test(row[5])) ranks[3].push(row);
+        if(ranks[0].length>=limit) break;
       }
-      for(const row of [...primary,...secondary,...mentions].slice(0,limit)) hits.push(reference(lang,row));
+      for(const row of ranks.flat().slice(0,limit)) hits.push(reference(lang,row));
     } else {
       const refs=[];
       const keys=new Set([key,...hits.map(h=>fold(h.lemma))]);

@@ -29,8 +29,14 @@ def key(head):
     chars = unicodedata.normalize("NFD", head.lower())
     return "".join(c for c in chars if not unicodedata.category(c).startswith("M")).replace("ς", "σ").strip()
 
+def anchors(path, marker):
+    with path.open(encoding="utf-8") as lines:
+        for number, line in enumerate(lines, 1):
+            if marker in line:
+                yield f"{path.name}#L{number}"
+
 def greek_rows(path):
-    for entry in ET.parse(path).iter("div2"):
+    for entry, anchor in zip(ET.parse(path).iter("div2"), anchors(path, "<div2 "), strict=True):
         head = text(entry.find("head"))
         excerpt = []
         for part in entry.iter("i"):
@@ -43,10 +49,11 @@ def greek_rows(path):
             if sense.get("n"):
                 sense.text = " · " + sense.get("n") + " " + (sense.text or "")
         body = text(entry)
-        yield [key(head), head, entry.attrib["orig_id"], path.name, " · ".join(excerpt)[:160], body]
+        yield [key(head), head, entry.attrib["orig_id"], anchor, " · ".join(excerpt)[:160], body]
 
 def hebrew_rows(path):
-    for entry in ET.parse(path).findall('.//{*}div[@type="entry"]'):
+    entries = ET.parse(path).findall('.//{*}div[@type="entry"]')
+    for entry, anchor in zip(entries, anchors(path, '<div type="entry"'), strict=True):
         word = entry.find("{*}w")
         lang = word.attrib["{http://www.w3.org/XML/1998/namespace}lang"]
         if lang == "arc":
@@ -62,7 +69,7 @@ def hebrew_rows(path):
                     ref.text = ref.get("lemma") or ref.get("src")
             if text(node):
                 notes.append(text(node))
-        yield [key(head), head, word.attrib["ID"], path.name, "Proper name" if lang=="x-pn" else "", " · ".join(notes)]
+        yield [key(head), head, word.attrib["ID"], anchor, "Proper name" if lang=="x-pn" else "", " · ".join(notes)]
 
 def generate(site, cache):
     pins = json.loads(Path(__file__).with_name("lexica.json").read_text())

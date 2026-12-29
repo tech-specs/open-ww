@@ -341,7 +341,7 @@ if (globalThis.Words && globalThis.Languages && globalThis.wwRefs) {
           input.value+=char;
           search();
         });
-        key.setAttribute('aria-label',names[i]+(char===variant?' final':''));
+        key.setAttribute('aria-label',char+' · '+names[i]+(char===variant?' final':''));
         key.lang='en';
         $('keyboard').append(key);
       }

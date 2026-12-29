@@ -108,7 +108,7 @@ with sync_playwright() as runner:
         assert first==page.locator('#page-entries bdi').first.inner_text()
         page.fill('#prefix',prefix)
         page.click('#page-entries summary >> nth=0')
-        assert page.locator('#page-entries .article-text').first.is_visible()
+        page.locator('#page-entries .article-text').first.wait_for(state='visible')
         page.click('#keys summary')
         page.click('#clear-query')
         for letter in prefix:

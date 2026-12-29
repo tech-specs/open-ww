@@ -22,7 +22,7 @@ for(const [lang,count,letters] of [['grc',117214,24],['hbo',8021,22]]) {
     for(const [key,lemma,id,file,,text] of rows) {
       assert.ok(key>=previous && key===fold(lemma) && id && text && lemma.length<=256);
       previous=key;
-      assert.match(file,/^(greatscott\d\d|StrongHebrewG)\.xml$/);
+      assert.match(file,/^(greatscott\d\d|StrongHebrewG)\.xml#L[0-9]+$/);
       const [first]=range(rows,key);
       assert.equal(rows[first][0],key);
     }
@@ -61,4 +61,11 @@ test('Hebrew marks preserve alternatives and literal spelling',()=>{
   assert.ok(suggest('hbo','מלך').includes('מֶלֶךְ'));
   assert.ok(!wwRefs.hbo.some(r=>r[2]==='H2'));
   assert.ok(!lookup('grc','מלך').length && !lookup('hbo','λόγος').length);
+});
+
+test('English glosses precede incidental substrings and citations',()=>{
+  for(const [term,lemma] of [['king','βασιλεύς'],['house','οἶκος'],['rose','ῥόδον'],['earth','γῆ']]) {
+    assert.ok(lookup('grc',term,'english',5).some(h=>h.lemma===lemma),term);
+  }
+  assert.equal(lookup('hbo','king','english').find(h=>h.file).id,'H4428');
 });
