@@ -4,7 +4,7 @@ $exe = Get-ChildItem "$bundle/nsis/*.exe" | Select-Object -First 1
 $folder = Join-Path $env:RUNNER_TEMP "WWTest"
 $setup = Start-Process -FilePath $exe.FullName -ArgumentList "/S", "/D=$folder" -Wait -PassThru
 if ($setup.ExitCode -ne 0) { throw "NSIS installation failed" }
-foreach ($name in "index.html","app.css","engine.js","app.js","learning.js","words.js") {
+foreach ($name in "index.html","app.css","engine.js","languages.js","references.js","app.js","learning.js","words.js") {
   if ((Get-FileHash "site/$name").Hash -ne (Get-FileHash "$folder/study/$name").Hash) {
     throw "Installed resource differs from build"
   }

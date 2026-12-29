@@ -167,7 +167,7 @@ globalThis.Words = (() => {
       total+=s.words.length;
       if(total>500) throw Error('The draft limit is 500 words. Save a copy and start a new draft.');
       return {note:check(s.note,500),words:s.words.map(w=>{
-        if (!w || typeof w.lang!=='string' || !Object.hasOwn(profiles,w.lang) || !check(w.form,100).trim()) throw Error('Invalid language or empty word.');
+        if (!w || typeof w.lang!=='string' || !Object.hasOwn(profiles,w.lang) || !check(w.form,['grc','hbo'].includes(w.lang)?256:100).trim()) throw Error('Invalid language or empty word.');
         return {form:w.form,lang:w.lang,note:check(w.note,300)};
       })};
     })};

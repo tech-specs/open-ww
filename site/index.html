@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#103f39">
-<title>Open WW · Latin study desk</title>
+<title>Open WW · Ancient language study desk</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="app.css">
 </head>
@@ -17,7 +17,12 @@
   <button data-open-learning-settings>Preferences</button></div>
 </div></header>
 <main id="main" class="wrap" tabindex="-1">
-<p id="boot" role="alert">Loading the Latin dictionary… If this message stays here, open the complete Open-WW.html download. Source checkouts need the dictionary build described in README.md.</p>
+<p id="boot" role="alert">Loading offline dictionaries… If this message stays here, open the complete Open-WW.html download. Source checkouts need the dictionary build described in README.md.</p>
+<div class="row study-bar">
+  <label for="target-language">Target language</label>
+  <select id="target-language"><option value="la">Latin</option><option value="grc">Attic Greek</option><option value="hbo">Biblical Hebrew</option></select>
+  <span class="muted" id="target-hint"></span>
+</div>
 <p id="message" role="status"></p>
 <aside id="tour" class="paper" hidden aria-labelledby="tour-title">
 <h2 id="tour-title" tabindex="-1"></h2><p id="tour-copy"></p>
@@ -25,15 +30,26 @@
 <button id="stop-tour">End tour</button></div></aside>
 <section id="lookup" hidden>
   <div class="hero">
-    <div class="eyebrow">Latin dictionary</div>
+    <div class="eyebrow" id="dictionary-title">Latin dictionary</div>
     <h1>Explore a word</h1>
     <form id="search">
       <label for="query" id="query-label">Enter a Latin word or inflected form</label>
       <div class="row field"><input id="query" lang="la" maxlength="100" autocomplete="off" spellcheck="false" value="puellae"><button class="primary">Look up</button></div>
       <div class="row"><label>Search <select id="mode"><option value="standard">Latin · allow missing macrons</option><option value="exact">Latin · exact spelling</option><option value="english">English meaning</option></select></label>
       <div class="row" id="samples"></div></div>
+      <details id="keys" hidden><summary>Type with the on-screen alphabet</summary><p class="muted">Choose letters in reading order. Each goes at the end of the word.</p><div id="keyboard" class="row"></div><button id="backspace" type="button">Remove last letter</button> <button id="clear-query" type="button">Clear word</button></details>
     </form>
-    <svg class="temple" aria-hidden="true" viewBox="0 0 330 220" fill="none" stroke="currentColor" stroke-width="2">
+    <svg id="scroll" class="temple" hidden aria-hidden="true" viewBox="0 0 330 220" fill="none" stroke="currentColor" stroke-width="2">
+      <circle cx="176" cy="96" r="74" fill="#efcc89" stroke="none"/>
+      <path d="M24 192 Q140 154 306 192M51 200 Q166 178 271 200" stroke="#749783"/>
+      <g fill="#f6f2df">
+        <path d="M65 53 Q160 70 261 53V177Q169 158 65 177Z"/>
+        <g id="rod"><rect x="58" y="28" width="10" height="168" rx="4"/><rect x="50" y="49" width="26" height="130" rx="9"/><path d="M47 45H79M47 183H79"/></g>
+        <use href="#rod" x="198"/>
+      </g>
+      <path d="M100 84Q168 95 226 84M135 103Q170 108 226 101M100 119Q168 127 226 119M114 138Q172 143 226 137" stroke-linecap="round" stroke-width="4"/>
+    </svg>
+    <svg id="temple" class="temple" aria-hidden="true" viewBox="0 0 330 220" fill="none" stroke="currentColor" stroke-width="2">
       <defs><g id="pillar"><path d="M0 0H36V7H0Z M3 8H33L29 15H7Z M8 16L5 114H31L28 16ZM14 16L12 111M22 16L24 111M2 115H34V121H2Z"/></g></defs>
       <circle cx="194" cy="86" r="73" fill="#efcc89" stroke="none"/>
       <path d="M12 195Q66 126 135 149T330 120M5 201Q80 163 165 171T330 155" stroke="#749783"/>
@@ -41,6 +57,23 @@
       <use href="#pillar" x="57" y="76"/><use href="#pillar" x="117" y="76"/><use href="#pillar" x="177" y="76"/><use href="#pillar" x="237" y="76"/>
       <path d="M42 197H288V204H42Z M30 204H300V211H30Z"/></g><path d="M4 212H326M30 53q8 -5 14 2q5 -9 14 -7M261 24q6 -4 11 2q5 -8 12 -6"/></svg>
   </div>
+  <div id="reference-panel" hidden>
+    <details class="paper" id="browse">
+      <summary id="browse-title">Alphabet and lexicon</summary>
+      <p id="letter-guide"></p>
+      <div id="alphabet"></div>
+      <div class="row"><button id="all">All entries</button><label>Starts with <input id="prefix" maxlength="256" autocomplete="off" spellcheck="false"></label></div>
+      <div class="row"><button id="prev-page">Previous</button><span id="page-position" role="status"></span><button id="next-page">Next</button></div>
+      <div id="page-entries"></div>
+    </details>
+    <details class="paper" id="reading"><summary>Read a short passage</summary>
+      <p>Choose a word to look it up or add the whole excerpt as a new sentence.</p>
+      <div class="row" id="passage"></div><p id="translation"></p>
+      <div class="row"><button id="use-passage">Add passage to draft</button><span id="citation"></span></div>
+    </details>
+    <p class="muted" id="pack-help"></p>
+  </div>
+  <div id="latin-help">
   <p class="muted">A macron (ā) marks a long vowel. Only teaching tables include vowel lengths. Dictionary candidates use a subset of Whitaker’s rules. <a href="#sources">See coverage</a></p>
   <details class="hint"><summary>How do I read these results?</summary>
   <p>Start with <i lang="la">puellae</i>. Its dictionary form is <i lang="la">puella</i> (girl). The same spelling can mean “of the girl” or “to the girl”, or refer to more than one girl. The surrounding sentence helps you decide.</p>
@@ -51,6 +84,7 @@
     <p><strong>Tense</strong> helps place an action in time. Compare <i lang="la">amat</i> (loves), <i lang="la">amābat</i> (was loving), and <i lang="la">amāvit</i> (loved or has loved). An infinitive such as <i lang="la">amāre</i> means “to love”.</p>
     <p>These are starting points. Context can change the interpretation. <a href="https://dcc.dickinson.edu/grammar/latin/category-search?field_gl_section_number_value=184" target="_blank" rel="noreferrer">See Allen and Greenough §184</a>.</p>
   </details>
+  </div>
   <h2 id="count"   aria-live="polite"></h2><div id="results"></div>
 </section>
 <section id="compose" hidden>
@@ -84,17 +118,23 @@
 <p id="coverage"></p>
 <p>English search matches text inside dictionary definitions, including historical language and sensitive vocabulary. A stem is part of a word. Some records only have a stem available. Continuation lines may appear separately.</p>
 <p>Latin search uses common noun endings, positive adjectives, selected regular active indicatives and present active infinitives and unchanged words such as conjunctions. The tables show possible forms. Context, exceptions, clitics, irregular verbs and historical variants need further review. The editor does not judge sentences.</p>
-<p>The first declension and selected verb examples use editorial vowel marks. All other Latin candidates lack vowel length. Exact means the spelling shown here, ignoring case. Attic Greek, Biblical Hebrew, Aramaic and Old Babylonian Akkadian have small illustrative practice sets. Eight further languages support writing and export only. No automatic analysis is available outside Latin.</p>
+<p>The first declension and selected verb examples use editorial vowel marks. All other Latin candidates lack vowel length. Exact means the spelling shown here, ignoring case. Attic Greek and Biblical Hebrew have reference dictionaries and selected teaching forms. A headword match alone cannot establish the grammar of a sentence. Aramaic and Old Babylonian Akkadian have sample practice sets. Eight further languages support writing and export only.</p>
+<h2>Greek and Hebrew references</h2>
+<p>LSJ covers multiple periods and dialects. Its short previews include words in italics, which may be examples. Expand an entry to read the full text. Strong’s includes proper names and omits entries tagged Aramaic here. Search by English meaning also matches citations and parts of words.</p>
+<p>Reference articles are plain text. Original layout, typographic distinctions and some cross-reference details are lost. Historical definitions can be dated or sensitive. The teaching tables and translations are editorial examples.</p>
+<pre id="reference-notice"></pre>
+<p><a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">Greek data license</a> · <a href="https://www.perseus.tufts.edu/" target="_blank" rel="noreferrer">Perseus</a> · <a href="https://logeion.uchicago.edu/" target="_blank" rel="noreferrer">Logeion</a></p>
+<p>Alphabet and grammar guides · <a href="https://pressbooks.pub/ancientgreekatduke/chapter/2/" target="_blank" rel="noreferrer">Greek letters</a> · <a href="https://pressbooks.pub/ancientgreek/chapter/20/" target="_blank" rel="noreferrer">Greek nouns</a> · <a href="https://pressbooks.pub/ancientgreekatduke/chapter/15/" target="_blank" rel="noreferrer">Greek verbs</a> · <a href="https://hebrew.billmounce.com/BasicsBiblicalHebrew-01.pdf" target="_blank" rel="noreferrer">Hebrew letters (PDF)</a> · <a href="https://uhg.readthedocs.io/en/latest/noun.html" target="_blank" rel="noreferrer">Hebrew nouns</a> · <a href="https://uhg.readthedocs.io/en/latest/verb_perfect.html" target="_blank" rel="noreferrer">Hebrew verbs</a></p>
 <h2>Which languages can I use?</h2><dl id="coverage-list"></dl>
 <h2>Where does my work go?</h2>
 <p>One document, review timing and settings can persist in this browser or app profile. Anyone sharing the profile can see them. No account, analytics or paid service is required. Typed recall answers are never saved by the app. Export a copy before clearing data or moving files.</p>
 <p>The hosted edition can check for updates online. Reference links open external sites. The portable file works offline. For shared devices delete your data when finished.</p>
 <button id="erase">Clear local work and settings</button>
-<h2>Attribution</h2><p>Open WW 0.2.0 beta 1 · GPL-2.0-only. Latin data from William Whitaker’s WORDS. Grammar references open Dickinson College Commentaries, Allen and Greenough.</p>
+<h2>Attribution</h2><p>Open WW 0.3 preview · GPL-2.0-only. Latin data from William Whitaker’s WORDS. Grammar references open Dickinson College Commentaries, Allen and Greenough.</p>
 <p id="revision"></p><pre id="notice"></pre><details><summary>Software license</summary><pre id="license"></pre></details>
 </article></section>
 </main>
-<footer class="wrap row"><span>Open WW · 0.2.0 beta 1</span><span id="offline"></span><a href="#sources">Coverage and privacy</a></footer>
+<footer class="wrap row"><span>Open WW · 0.3 preview</span><span id="offline"></span><a href="#sources">Coverage and privacy</a></footer>
 <dialog id="word-editor" aria-labelledby="edit-label">
 <form id="apply-edit">
 <h2 id="edit-label">Edit word</h2>
@@ -118,6 +158,8 @@
 <button class="primary">Done</button> <button type="button" data-reset-learning-preferences>Reset preferences</button></form></dialog>
 <script src="words.js"></script>
 <script src="engine.js"></script>
+<script src="references.js"></script>
+<script src="languages.js"></script>
 <script src="learning.js"></script>
 <script src="app.js"></script>
 </body></html>

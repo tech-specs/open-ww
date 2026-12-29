@@ -1,7 +1,11 @@
 'use strict';
-if (globalThis.Words) {
+if (globalThis.Words && globalThis.Languages && globalThis.wwRefs) {
   const $ = id => document.getElementById(id);
-  const {lookup,validate,normalize} = Words;
+  const {validate,normalize} = Words;
+  const {packs,lookup,fold} = Languages;
+  const targetKey='open-ww.target.v1';
+  let target='la';
+  const sessions=new Map();
   const make = (tag,text,cls) => {
     const n=document.createElement(tag);
     if(text!==undefined) n.textContent=text;
@@ -22,18 +26,26 @@ if (globalThis.Words) {
     a.rel='noreferrer';
     return a;
   };
-  const latin = text => {
+  const script = (text,lang) => {
     const b=make('bdi',text);
-    b.lang='la';
+    b.lang=lang;
     return b;
   };
   const root='https://github.com/mk270/whitakers-words/blob/'+wwData.rev+'/';
-  const source = entry => entry.id ? link('WORDS · line '+entry.id,root+'DICTLINE.GEN#L'+entry.id) : make('span','Editorial example');
+  const source = entry => {
+    if(entry.lang) {
+      const pack=packs[entry.lang];
+      if(!entry.file) return link(...pack.grammar);
+      const url=(entry.lang==='grc'?wwRefs.greekUrl:wwRefs.hebrewUrl)+entry.file;
+      return link(pack.source+' · '+entry.id,url);
+    }
+    return entry.id ? link('WORDS · line '+entry.id,root+'DICTLINE.GEN#L'+entry.id) : make('span','Editorial example');
+  };
   const grammar = section => link('Allen & Greenough §'+section,'https://dcc.dickinson.edu/grammar/latin/category-search?field_gl_section_number_value='+section);
   const sets={
     la:['Latin', [['puella','girl, maiden'],['rosam','rose'],['amat','loves, likes'],['librum','book'],['videt','sees'],['bellum','war, battle'],['bonus','good'],['amicus','friend']]],
-    grc:['Attic Greek · sample',[['λόγος','word, account'],['φίλος','dear, friend'],['γράφει','writes']]],
-    hbo:['Biblical Hebrew · sample',[['דָּבָר','word, matter'],['מֶלֶךְ','king']]],
+    grc:['Attic Greek',[...packs.grc.tables.map(t=>[t.lemma,t.gloss]),['γράφει','writes']]],
+    hbo:['Biblical Hebrew',packs.hbo.tables.map(t=>[t.lemma,t.gloss])],
     arc:['Aramaic · sample',[['מַלְכָּא','king'],['שְׁמָא','name']]],
     akk:['Old Babylonian Akkadian · sample',[['šarrum','king'],['awīlum','person, man']]]
   };
@@ -48,8 +60,8 @@ if (globalThis.Words) {
   }
   $('deck').add(new Option('My draft · recognized examples','draft'));
   for(const [name,ids] of [
-    ['Dictionary, writing and practice',['la']],
-    ['Writing and sample practice',['grc','hbo','arc','akk']],
+    ['Dictionary, writing and practice',['la','grc','hbo']],
+    ['Writing and sample practice',['arc','akk']],
     ['Writing and export only',Object.keys(sets).filter(id=>sets[id][1].length===0)]
   ]) {
     $('coverage-list').append(make('dt',name),make('dd',ids.map(id=>Words.profiles[id]).join(', ')));
@@ -159,55 +171,90 @@ if (globalThis.Words) {
       selected=list.length-1;
     });
   }
-  function addLatin(word) {
-    if (insert(word)) {
+  function addWord(word,lang) {
+    if(insert(word,lang)) {
       location.hash='compose';
-      say(blocked?$('saveState').textContent:word+' added to sentence '+(active+1)+'.');
+      say(blocked?$('saveState').textContent:'Added to sentence '+(active+1)+'.');
     }
   }
-  function showWord(word){
+  function wordButton(form,lang,fn) {
+    const b=button(form,fn);
+    b.lang=lang;
+    b.dir='auto';
+    return b;
+  }
+  function showWord(word,lang=target) {
+    if(target!==lang) setTarget(lang);
+    $('browse').open=$('reading').open=false;
     $('mode').value='standard';
     $('query').value=word;
     samples();
     search();
     location.hash='lookup';
+    $('query').focus();
   }
-  function samples(){
-    const english=$('mode').value==='english';
-    $('query').lang=english?'en':'la';
-    $('query-label').textContent=english?'Enter an English meaning':'Enter a Latin word or inflected form';
-    $('samples').replaceChildren('Try ',...(english?['girl','book','love']:['puellae','puellā','amat','sum']).map(word=>button(word,()=>{
+  function samples() {
+    const pack=packs[target], english=$('mode').value==='english';
+    const lang=english?'en':target;
+    $('keys').hidden=english||!pack;
+    $('query').lang=lang;
+    $('query').maxLength=pack?256:100;
+    $('query').dir=lang==='hbo'?'rtl':'ltr';
+    $('query-label').textContent=english?'Enter an English meaning':pack?'Enter a '+(target==='grc'?'Greek':'Hebrew')+' headword or teaching form':'Enter a Latin word or inflected form';
+    const words=english?(pack?.meanings||['girl','book','love']):(pack?.examples||['puellae','puellā','amat','sum']);
+    $('samples').replaceChildren('Try ',...words.map(word=>wordButton(word,lang,()=>{
       $('query').value=word;
       search();
     })));
   }
+  function preview(entry) {
+    if(!entry.file) return entry.gloss;
+    const text=entry.lang==='grc' && entry.excerpt?entry.excerpt:entry.gloss;
+    return text.length>155?text.slice(0,155)+'…':text;
+  }
+  function article(entry) {
+    const body=make('p',entry.gloss,'article-text');
+    body.tabIndex=0;
+    const group=make('div');
+    group.append(body,source(entry));
+    return group;
+  }
   function entryCard(entry) {
+    const lang=entry.lang||'la';
     const card=make('article',undefined,'paper entry');
     const left=make('div'), right=make('div'), h=make('h2');
-    h.append(latin(entry.lemma));
+    h.append(script(entry.lemma,lang));
     left.append(h,make('span',entry.type,'tag '+entry.type),make('p',entry.note||'English match','muted'),source(entry));
     if(entry.section) left.append(make('br'),grammar(entry.section));
-    right.append(make('p',entry.gloss));
-    if(entry.matches){
+    right.append(make('p',preview(entry)));
+    if(entry.file) {
+      const detail=make('details');
+      detail.append(make('summary','Read full entry'),article(entry));
+      right.append(detail,button('Add headword to draft',()=>addWord(entry.lemma,lang)));
+    }
+    if(entry.matches) {
       const list=make('ul');
-      for(const m of entry.matches){
+      for(const m of entry.matches) {
         const li=make('li');
-        li.append(latin(m.word),' · '+m.label);
+        li.append(script(m.word,lang),' · '+m.label);
         if(m.line) li.append(' ',link('Rule '+m.line,root+'INFLECTS.LAT#L'+m.line));
         list.append(li);
       }
-      right.append(list,button('Add “'+$('query').value.trim()+'” to draft',()=>addLatin($('query').value.trim()),'primary'));
+      const spelling=$('query').value.trim();
+      const add=button('',()=>addWord(spelling,lang),'primary');
+      add.append('Add “',script(spelling,lang),'” to draft');
+      right.append(list,add);
     }
     if(!entry.matches && entry.forms.length) {
-      right.append(button('Look up '+entry.lemma,()=>{showWord(entry.lemma);$('query').focus();}));
+      right.append(button('Look up '+entry.lemma,()=>showWord(entry.lemma,lang)));
     }
-    if(entry.forms.length){
+    if(entry.forms.length) {
       const detail=make('details'), grid=make('div',undefined,'forms');
       detail.append(make('summary',entry.type==='Verb'?'Explore conjugation':entry.type==='Noun'?'Explore declension':'Explore forms'),
         make('p','Select a form to add it to your draft.','muted'));
       for(const f of entry.forms) {
-        const b=button('',()=>addLatin(f.word));
-        b.append(latin(f.word),make('small',f.label));
+        const b=button('',()=>addWord(f.word,lang));
+        b.append(script(f.word,lang),make('small',f.label));
         grid.append(b);
       }
       detail.append(grid);
@@ -216,16 +263,127 @@ if (globalThis.Words) {
     card.append(left,right);
     return card;
   }
-  function search(){
+  function search() {
     const value=$('query').value.trim();
-    const hits=lookup(value,$('mode').value,21);
-    $('count').textContent=!value?'Choose an example to begin':!hits.length?'No match in this edition. Try a dictionary form or change search mode.':
-      (hits.length>20?'First 20 matches':hits.length+(hits.length===1?' match':' matches'))+' for “'+value+'”';
+    const hits=lookup(target,value,$('mode').value,21);
+    const heading=!value?'Choose an example to begin':!hits.length?'No match. Try a headword or change search mode.':
+      (hits.length>20?'First 20 matches':hits.length+(hits.length===1?' match':' matches'))+' for ';
+    $('count').replaceChildren(heading);
+    if(hits.length) $('count').append(script(value,$('query').lang));
     $('results').replaceChildren(...hits.slice(0,20).map(entryCard));
+    if(packs[target] && value && !hits.length && $('mode').value==='standard') {
+      $('results').append(...Languages.suggest(target,value).map(form=>wordButton(form,target,()=>showWord(form))));
+    }
   }
   $('search').onsubmit=e=>{e.preventDefault();search();};
   $('query').oninput=search;
   $('mode').onchange=()=>{samples();search();$('query').select();};
+
+  const pageSize=15;
+  let page=0;
+  function browse(offset=0) {
+    const lang=target, rows=wwRefs[lang];
+    const prefix=fold($('prefix').value);
+    const [start,end]=Languages.range(rows,prefix);
+    const count=end-start;
+    page=Math.max(0,Math.min(offset,Math.floor((count-1)/pageSize)*pageSize));
+    const last=Math.min(count,page+pageSize);
+    $('prev-page').disabled=page===0;
+    $('next-page').disabled=last===count;
+    $('page-position').textContent=count?(page+1)+'–'+last+' of '+count.toLocaleString('en'):'No headwords for this prefix';
+    for(const el of $('alphabet').children) el.setAttribute('aria-pressed',String(el.dataset.letter===prefix));
+    $('page-entries').replaceChildren(...rows.slice(start+page,start+last).map(row=>{
+      const entry=Languages.reference(lang,row);
+      const detail=make('details'), summary=make('summary');
+      summary.append(script(entry.lemma,lang),make('span',preview(entry)));
+      detail.append(summary);
+      detail.ontoggle=()=>{
+        if(!detail.open || detail.children.length>1) return;
+        detail.append(article(entry),button('Look up',()=>showWord(entry.lemma,lang)),
+          button('Add headword to draft',()=>addWord(entry.lemma,lang)));
+      };
+      return detail;
+    }));
+  }
+  $('prev-page').onclick=()=>browse(page-pageSize);
+  $('next-page').onclick=()=>browse(page+pageSize);
+  $('prefix').oninput=()=>browse();
+  $('all').onclick=()=>{$('prefix').value='';browse();};
+  $('backspace').onclick=()=>{
+    const input=$('query');
+    input.value=input.value.replace(/.\p{M}*$/u,'');
+    search();
+  };
+  $('clear-query').onclick=()=>{$('query').value='';search();$('query').focus();};
+  function referencePanel(lang,pack) {
+    const count=wwRefs[lang].length.toLocaleString('en');
+    $('browse-title').textContent='Alphabet and lexicon · '+count+' '+pack.source+' records';
+    $('letter-guide').textContent=pack.letters+' Choose a letter to browse or type a prefix.';
+    $('pack-help').replaceChildren(pack.help+' '+pack.scope+' ',link(...pack.grammar));
+    $('prefix').lang=lang;
+    $('prefix').dir=$('alphabet').dir=$('keyboard').dir=$('passage').dir=pack.direction;
+    $('prefix').value='';
+    $('alphabet').replaceChildren();
+    $('keyboard').replaceChildren();
+    $('keys').open=false;
+    const names=pack.names.split(' ');
+    [...pack.alphabet].forEach((letter,i)=>{
+      const variant=pack.variants[letter]||'';
+      const forms=(lang==='grc'?letter.toUpperCase()+' ':'')+letter+(variant?' '+variant:'');
+      const pick=button('',()=>{$('prefix').value=letter;browse();});
+      pick.dataset.letter=letter;
+      pick.append(script(forms,lang),make('small',names[i]));
+      $('alphabet').append(pick);
+      for(const char of letter+variant) {
+        const key=wordButton(char,lang,()=>{
+          const input=$('query');
+          if(input.value.length>=input.maxLength) return;
+          input.value+=char;
+          search();
+        });
+        key.setAttribute('aria-label',char+' · '+names[i]+(char===variant?' final':''));
+        key.lang='en';
+        $('keyboard').append(key);
+      }
+    });
+    browse();
+    const [text,translation,citation,url]=pack.lesson;
+    const words=text.split(' ');
+    $('passage').replaceChildren(...words.map(form=>wordButton(form,lang,()=>showWord(form,lang))));
+    $('translation').textContent=translation;
+    $('citation').replaceChildren(link(citation,url));
+    $('use-passage').onclick=()=>{
+      if(commit(d=>{
+        active=d.sentences.length;
+        selected=0;
+        d.sentences.push({words:words.map(form=>({form,lang,note:''})),note:citation});
+      })) location.hash='compose';
+    };
+  }
+  function setTarget(lang,saveChoice=true) {
+    if(target!==lang) sessions.set(target,[$('mode').value,$('query').value]);
+    target=lang;
+    const pack=packs[lang];
+    $('target-language').value=$('language').value=$('deck').value=lang;
+    $('target-hint').textContent='Sets dictionary, new words and practice. Your draft stays intact.';
+    $('dictionary-title').textContent=Words.profiles[lang]+' dictionary';
+    $('mode').options[0].textContent=pack?.mode||'Latin · allow missing macrons';
+    $('mode').options[1].textContent='Exact spelling';
+    const [mode,query]=sessions.get(lang)||['standard',pack?.examples[0]||'puellae'];
+    $('mode').value=mode;
+    $('query').value=query;
+    $('latin-help').hidden=!!pack;
+    $('reference-panel').hidden=!pack;
+    $('temple').toggleAttribute('hidden',lang==='hbo');
+    $('scroll').toggleAttribute('hidden',lang!=='hbo');
+    if(pack) referencePanel(lang,pack);
+    samples();search();palette();study.reset();
+    if(saveChoice) {
+      try {localStorage.setItem(targetKey,lang);}
+      catch {say('This language choice will last for this session.');}
+    }
+  }
+  $('target-language').onchange=()=>setTarget($('target-language').value);
   function choose(i,j) {
     selected=j;
     active=i;
@@ -253,13 +411,15 @@ if (globalThis.Words) {
         else if(i===active){active=Math.min(i,d.sentences.length-1);selected=0;}},'another');
     }));
     const tokens=make('div',undefined,'tokens row');
+    const rtl=s.words[0]?.lang==='hbo';
+    tokens.dir=rtl?'rtl':'ltr';
     if(!s.words.length) tokens.append('Empty sentence');
     s.words.forEach((w,j)=>{
       const token=button('',()=>choose(i,j));
       const form=make('bdi',w.form);
       form.lang=w.lang;
-      const hit=w.lang==='la'?analyze(w.form)[0]:null;
-      const label=hit?hit.type+' · possible':w.lang==='la'?'Unanalyzed':sets[w.lang][0];
+      const hit=analyze(w)[0];
+      const label=hit?hit.type+(hit.file?' · headword':' · possible'):w.lang==='la'||packs[w.lang]?'Unanalyzed':sets[w.lang][0];
       token.append(form,make('small',label,'tag '+(hit?.type||'')));
       token.id='word-'+i+'-'+j;
       token.draggable=true;
@@ -277,12 +437,14 @@ if (globalThis.Words) {
     panel.append(head,tokens);
     if(active===i && s.words.length) {
       const controls=make('div',undefined,'row');
-      const earlier=button('← Earlier',()=>move(i,selected,selected-1));
-      const later=button('Later →',()=>move(i,selected,selected+1));
+      const earlier=button(rtl?'Earlier →':'← Earlier',()=>move(i,selected,selected-1));
+      const later=button(rtl?'← Later':'Later →',()=>move(i,selected,selected+1));
       earlier.disabled=selected===0;
       later.disabled=selected===s.words.length-1;
       const edit=button('Edit word',()=>{
         const word=doc.sentences[i].words[selected];
+        $('edit-form').maxLength=packs[word.lang]?256:100;
+        $('edit-form').lang=word.lang;
         $('edit-form').value=word.form;
         $('edit-note').value=word.note;
         $('word-editor').showModal();
@@ -303,10 +465,11 @@ if (globalThis.Words) {
   }
   let drag=null;
   const cache=new Map();
-  function analyze(form) {
+  function analyze({form,lang}) {
+    const key=lang+':'+form;
     if(cache.size>1000) cache.clear();
-    if(!cache.has(form)) cache.set(form,lookup(form,'standard',5));
-    return cache.get(form);
+    if(!cache.has(key)) cache.set(key,lookup(lang,form,'standard',5));
+    return cache.get(key);
   }
   function draw(focus) {
     drag=null;
@@ -317,7 +480,7 @@ if (globalThis.Words) {
     $('redo').disabled=!historyAhead.length;
     $('paragraph').replaceChildren(...doc.sentences.filter(s=>s.words.length).map(s=>{
       const p=make('p',undefined,'reading');
-      p.dir='auto';
+      p.dir=s.words[0].lang==='hbo'?'rtl':'ltr';
       s.words.forEach(w=>{const b=make('bdi',w.form);b.lang=w.lang;p.append(b,' ');});
       return p;
     }));
@@ -328,11 +491,17 @@ if (globalThis.Words) {
       b.lang=w.lang;
       details.append(b,make('p',sets[w.lang][0],'muted'));
       if(w.note) details.append(make('p',w.note));
-      const hits=w.lang==='la'?analyze(w.form):[];
+      const hits=analyze(w);
       if(!hits.length) details.append('No automatic analysis available.');
       else {
-        for(const h of hits.slice(0,2)) details.append(make('h3',h.lemma+' · '+h.type),make('p',h.matches.map(m=>m.label).join(' / ')),make('p',h.gloss),source(h));
-        details.append(make('p','Possible readings only.','muted'),button('See dictionary',()=>showWord(w.form)));
+        for(const h of hits.slice(0,2)) {
+          const title=make('h3');
+          title.append(script(h.lemma,w.lang),' · '+h.type);
+          details.append(title);
+          if(h.matches) details.append(make('p',h.matches.map(m=>m.label).join(' / ')));
+          details.append(make('p',preview(h)),source(h));
+        }
+        details.append(make('p','Possible readings only.','muted'),button('See dictionary',()=>showWord(w.form,w.lang)));
       }
     } else details.append('Select a word for details.');
     if(focus) $(focus)?.focus();
@@ -363,22 +532,25 @@ if (globalThis.Words) {
   };
   function palette(){
     const [label,entries]=currentSet();
-    $('word').lang=$('language').value;
+    const lang=$('language').value;
+    $('word').lang=lang;
+    $('word').maxLength=packs[lang]?256:100;
     $('palette-label').textContent=entries.length?label+' · add an example':label+'. Type or paste a word in your preferred script.';
-    $('palette').replaceChildren(...entries.map(([form,note])=>button(form,()=>insert(form,$('language').value,note))));
+    $('palette').replaceChildren(...entries.map(([form,note])=>wordButton(form,lang,()=>insert(form,lang,note))));
     $('suggest').replaceChildren(...entries.map(([form])=>new Option(form,form)));
   }
   $('language').onchange=palette;
   $('word').oninput=()=>{
-    if($('language').value!=='la') return;
+    const lang=$('language').value;
+    if(lang!=='la' && !packs[lang]) return;
     const value=$('word').value;
-    const options=value.length<2?currentSet()[1].map(e=>e[0]):Words.suggest(value);
+    const options=value.length<(lang==='la'?2:1)?currentSet()[1].map(e=>e[0]):lang==='la'?Words.suggest(value):Languages.suggest(lang,value);
     $('suggest').replaceChildren(...options.map(form=>new Option(form,form)));
   };
   const study=mountReviewWidget($('study-content'),()=>{
     const deck=$('deck').value;
     const examples=Object.entries(sets).flatMap(([lang,[,items]])=>items.map(([form,gloss])=>({form,gloss,lang,id:lang+':'+form})));
-    return examples.filter(e=>deck==='draft'?doc.sentences.some(s=>s.words.some(w=>w.lang===e.lang&&normalize(w.form)===normalize(e.form))):e.lang===deck);
+    return examples.filter(e=>deck==='draft'?doc.sentences.some(s=>s.words.some(w=>w.lang===e.lang&&(packs[e.lang]?fold(w.form)===fold(e.form):normalize(w.form)===normalize(e.form)))):e.lang===deck);
   },()=>$('deck').selectedOptions[0].textContent);
   $('deck').onchange=()=>study.reset();
   $('clear-review').onclick=()=>{
@@ -389,7 +561,7 @@ if (globalThis.Words) {
   $('erase').onclick=()=>{
     if(!confirm('Delete your local draft, preferences and practice history? Save a copy first.')) return;
     try {
-      for(const key of [storageKey,PREFERENCES_KEY,REVIEW_KEY]) localStorage.removeItem(key);
+      for(const key of [storageKey,PREFERENCES_KEY,REVIEW_KEY,targetKey]) localStorage.removeItem(key);
       location.reload();
     } catch {say('Could not complete deletion. Check browser storage settings.');}
   };
@@ -414,7 +586,7 @@ if (globalThis.Words) {
   $('reading-preset').onclick=()=>preferences.change({largeText:true,density:'comfortable'});
   $('quiet-preset').onclick=()=>preferences.change({focus:true,reducedMotion:true});
   const tour=[
-    ['lookup','Compare readings','Try puellae below. Four possible readings share that spelling. Choose puellā to see how a long final vowel changes the result.'],
+    ['lookup','Compare readings','Choose a target language and try one of its words. In Greek or Hebrew, open Alphabet and lexicon to browse by letter. Check the source for each reading.'],
     ['compose','Build a sentence','Select a word and use Earlier or Later to change its position. Undo reverses an edit. Save a copy creates a file you can reopen.'],
     ['study','Recall a meaning','Choose Start practice. Try one meaning or reveal the answer. You decide when to review.'],
     ['sources','Know the limits','Check language coverage and sources here. Open Preferences at any time to enlarge text or reduce distractions.']
@@ -442,7 +614,11 @@ if (globalThis.Words) {
   $('advance').onclick=()=>tourStep(step+1);
   $('previous').onclick=()=>tourStep(step-1);
   $('stop-tour').onclick=stopTour;
-  samples();search();draw();palette();navigate();
+  $('reference-notice').textContent=wwRefs.notice;
+  let saved;
+  try { saved=localStorage.getItem(targetKey); } catch {}
+  setTarget(Object.hasOwn(packs,saved)?saved:'la',false);
+  draw();navigate();
   $('boot').hidden=true;
   window.addEventListener('hashchange',navigate);
   if(document.documentElement.dataset.portable || location.protocol==='file:') $('offline').textContent='Offline file';

@@ -1,8 +1,16 @@
-# Open WW · Latin study desk
+# Open WW · Ancient language study desk
 
-Look up a Latin form, compare possible meanings, and build a reading draft. Open WW 0.2 is a **preview** inspired by William Whitaker’s WORDS. It runs locally without an account or subscription.
+Look up a word, compare possible meanings, and build a reading draft. Open WW is an offline study desk inspired by William Whitaker’s WORDS. It runs locally without an account or subscription.
 
-## Start here
+## New in the 0.3 preview
+
+Use **Target language** to choose Latin, Attic Greek or Biblical Hebrew. Select **Alphabet and lexicon** in Greek or Hebrew to browse by letter, search a prefix and read source articles. Try **λόγου** or **מלך**. No special keyboard is required.
+
+[Try the five-step language guide](docs/language-guide.md) · [Read the roadmap](docs/roadmap.md) · [Review dictionary sources and licenses](docs/data-provenance.md#greek-and-hebrew-reference-editions)
+
+This branch contains the next version. The 0.2 packages below predate the new dictionaries. To try a successful preview build while signed in to GitHub, open the [desktop build runs](https://github.com/tech-specs/open-ww/actions/workflows/desktop-ci.yml), select the run for this change, and download **Open-WW-portable** from **Artifacts**. Unzip it and open **Open-WW.html**. Preview artifacts expire after seven days.
+
+## Published 0.2 beta
 
 1. Download **[Open-WW.html](https://github.com/tech-specs/open-ww/releases/download/v0.2.0-beta.1/Open-WW.html)** or choose a [desktop package](https://github.com/tech-specs/open-ww/releases/tag/v0.2.0-beta.1). Use the HTML file if unsure. Start with **Quick tour** and adjust **Preferences** as needed.
 2. Double-click the HTML file and open it in a recent desktop browser with JavaScript enabled. Keep the file on your computer. Lookup, composition and practice work offline. External references need a connection.
@@ -23,11 +31,13 @@ If the page stays on the loading message, confirm you opened the complete downlo
 
 Latin uses 39,335 original dictionary rows, 401 selected inflection rules and four teaching tables. Counts include continuation rows. Results are candidates and can be incomplete or incorrect. Check context and sources. Historical definitions may include sensitive vocabulary. English search looks inside definitions. The editor accepts text in [13 language profiles](docs/roadmap.md) with different levels of support.
 
+The 0.3 preview includes 117,214 LSJ records across Greek varieties and 8,021 Hebrew and proper-name records from Strong’s. The new tables cover selected examples. Neither dictionary supplies an automatic parser for every word.
+
 The browser file is the first choice for this preview. [Native packages](docs/desktop-distribution.md) are beta builds without verified publisher signatures or Apple notarization. Do not disable security warnings. Windows requires WebView2, Linux needs WebKitGTK 4.1, and the Mac image targets Apple silicon.
 
 ## Build from source
 
-Use Python 3.10+, curl and Node 22+ in the repository root. Run these commands in a POSIX shell. The first build fetches three checksum-pinned data files unless you use the release asset Open-WW-source.zip, which includes them. On Windows, use Git Bash with Python available as python3, or run the build with py -3 and use node --test for unit tests.
+Use Python 3.10+, curl and Node 22+ in the repository root. Run these commands in a POSIX shell. The first build fetches 89 checksum-pinned data files, roughly 120 MB. Subsequent builds reuse the local cache. The 0.2 source archive lacks the new reference files. On Windows, use Git Bash with Python available as python3, or run the build with py -3 and use node --test for unit tests.
 
 ```sh
 python3 tools/build.py

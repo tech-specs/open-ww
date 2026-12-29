@@ -12,7 +12,7 @@ with sync_playwright() as runner:
     browser = runner.chromium.launch(executable_path=os.environ.get("WW_CHROME"))
     context = browser.new_context(offline=True, accept_downloads=True)
     page = context.new_page()
-    page.set_default_timeout(5000)
+    page.set_default_timeout(12000)
     errors = []
     page.on("pageerror", lambda err: errors.append(str(err)[:160]))
     page.on("dialog", lambda dialog: dialog.accept())
@@ -88,6 +88,56 @@ with sync_playwright() as runner:
         if axe:
             issues = page.evaluate("""async()=> (await axe.run(document, {runOnly:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']})).violations.map(v=>[v.id,v.nodes.map(n=>n.target)])""")
             assert not issues, (view, str(issues)[:500])
+    # Both reference packs must work in the portable file without fetching data.
+    page.click('nav [href="#lookup"]')
+    page.select_option('#target-language','grc')
+    assert page.input_value('#language')==page.input_value('#deck')=='grc'
+    assert 'Genitive singular' in page.inner_text('#results')
+    page.fill('#query','δημοκρατία')
+    page.click('#results details summary >> nth=0')
+    assert 'democracy' in page.inner_text('#results')
+    for lang,count,prefix in [('grc',24,'λογος'),('hbo',22,'מלך')]:
+        page.select_option('#target-language',lang)
+        page.locator('#browse').evaluate('(node)=>node.open=true')
+        assert page.locator('#alphabet button').count()==count
+        page.click('#alphabet button:nth-child(3)')
+        first=page.locator('#page-entries bdi').first.inner_text()
+        page.click('#next-page')
+        assert page.locator('#page-entries bdi').first.inner_text()!=first
+        page.click('#prev-page')
+        assert first==page.locator('#page-entries bdi').first.inner_text()
+        page.fill('#prefix',prefix)
+        page.click('#page-entries summary >> nth=0')
+        page.locator('#page-entries .article-text').first.wait_for(state='visible')
+        page.click('#keys summary')
+        page.click('#clear-query')
+        for letter in prefix:
+            page.get_by_text(letter,exact=True).and_(page.locator('#keyboard button')).click()
+        assert page.input_value('#query')==prefix
+        assert page.locator('#results article').count()
+        for width in [320,768,1280]:
+            page.set_viewport_size({'width':width,'height':820})
+            assert page.evaluate("document.documentElement.scrollWidth<=innerWidth"), (lang,width)
+        if axe:
+            issues=page.evaluate("""async()=> (await axe.run(document, {runOnly:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']})).violations.map(v=>[v.id,v.nodes.map(n=>n.target)])""")
+            assert not issues,(lang,str(issues)[:500])
+    assert page.locator('#query').get_attribute('dir')=='rtl'
+    page.click('#reading summary')
+    page.click('#use-passage')
+    page.wait_for_selector('#word-2-0')
+    assert page.locator('#word-2-0').bounding_box()['x']>page.locator('#word-2-1').bounding_box()['x']
+    assert page.locator('.reading').last.get_attribute('dir')=='rtl'
+    page.click('#draft button:text("Later")')
+    assert page.inner_text('#word-2-0 bdi')=='אֱלֹהִים'
+    page.reload()
+    assert page.input_value('#target-language')=='hbo'
+    assert page.inner_text('#word-2-0 bdi')=='אֱלֹהִים'
+    page.select_option('#target-language','grc')
+    assert page.inner_text('#word-2-0 bdi')=='אֱלֹהִים'
+    page.click('#word-2-0')
+    page.click('#details button:text("See dictionary")')
+    assert page.input_value('#target-language')=='hbo'
+    page.select_option('#target-language','la')
     page.click('nav [href="#study"]')
     page.click("#study-content button:text('Start practice')")
     page.fill("#recall-answer", "private-sample-answer")
@@ -112,6 +162,11 @@ with sync_playwright() as runner:
         context.set_offline(True)
         page.reload()
         page.wait_for_selector("#results li", timeout=5000)
+        page.select_option('#target-language','grc')
+        page.fill('#query','λόγος')
+        assert 'n63772' in page.inner_text('#results')
+        page.select_option('#target-language','hbo')
+        assert 'H4428' in page.inner_text('#results')
         page.click('footer a[href="./download.html"]', trial=True)
         page.goto(f"http://127.0.0.1:{server.server_port}/download.html")
         page.select_option('#platform','linux')

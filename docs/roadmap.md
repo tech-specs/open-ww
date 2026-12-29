@@ -1,4 +1,17 @@
-# Language priorities and review decisions
+# Open WW roadmap
+
+## Start here
+
+**Using 0.2?** Save your draft from Compose before trying the next version. The [five-step guide](language-guide.md) explains how to choose a language, type without a special keyboard, explore a letter, and reopen your draft.
+
+| Stage | What students can do | How we will check it |
+| --- | --- | --- |
+| Published 0.2 beta | Look up Latin and keep a multilingual draft. | Retain Latin regression tests and reopen version 1 JSON files. |
+| 0.3 preview | Choose Attic Greek or Biblical Hebrew, browse both reference indexes, compare endings and add a cited excerpt to a draft. | Verify 24 Greek and 22 Hebrew letters, headword coverage, exact versus unmarked searches, offline use and right-to-left editing. |
+| Before the next public package | Check real student workflows and review the two new dictionaries. | Have specialists assess teaching forms and omissions. Test file upgrades, memory and screen readers on supported operating systems. Check the larger download on slow connections. |
+| Later | Expand grammar and add languages in documented stages. | Require reusable, attributable evidence and a tested reading experience for each variety. |
+
+The long-term goal is broad coverage of ancient languages. This iteration adds **two dictionaries**. Other writing profiles retain their existing capabilities. There is no release date for additional languages.
 
 ## What to build first
 
@@ -7,7 +20,7 @@ A new student should reach a useful result within five minutes without a termina
 | Order | Languages and current support | Next decision and evidence needed |
 | --- | --- | --- |
 | 1 | Latin, local lookup and four teaching tables | Compare complete candidate sets with a pinned WORDS executable and an independent reviewed set. Prioritize pronouns, irregulars, participles, enclitics and quantity. Publish disagreements before claiming compatibility. |
-| 2 | Attic Greek and Biblical Hebrew, writing and sample recall | Pilot one licensed text each. Test Greek accents, breathing marks and final sigma. Preserve Hebrew source order, pointing and cantillation. Verify keyboard and visual order in mixed scripts. |
+| 2 | Attic Greek and Biblical Hebrew, offline reference and selected forms | Review dialect and period labels, quantity and accent collisions, Hebrew prefixes, construct chains and verb stems. Compare fresh passages with independent annotations. Test mixed-script navigation with readers. |
 | 3 | Aramaic and transliterated Old Babylonian Akkadian, writing and sample recall | Select a documented Aramaic variety before analysis. Separate sign reading, transliteration and normalization in Akkadian. Check permission per project. |
 | 4 | Koine Greek and Medieval Latin, writing only | Separate period-specific evidence, spellings and senses. Check whether students need parallel passages before adding a timeline. |
 | 5 | Classical Syriac and Sumerian, writing only | Test Syriac fonts and direction. In Sumerian retain sign identifiers, uncertain readings and editorial marks. Require independent specialist reviews. |
