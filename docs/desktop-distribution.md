@@ -12,12 +12,12 @@ The Tauri shell uses the same generated site as the hosted application. The inst
 
 [Build commands](../desktop/README.md) · [PR checks](../.github/workflows/desktop-ci.yml) · [Draft release workflow](../.github/workflows/desktop-release.yml)
 
-The tagged workflow is reserved for approved desktop-v tags. Runners check the lockfile after building. The [staging tool](../tools/stage.py) accepts specific files and fails if a bundle is missing or duplicated. The draft includes SHA-256 checksums. Checksums alone cannot verify publisher identity. Review artifacts, dependency notices, corresponding source, signatures and OS tests before publication. Never instruct learners to bypass operating-system warnings.
+The current manual candidate workflow calls the same read-only CI build and test path. It never creates a tag or publishes a release. Runners check the lockfile after building. The [staging tool](../tools/stage.py) accepts specific files and fails if a bundle is missing or duplicated. The draft includes SHA-256 checksums. Checksums alone cannot verify publisher identity. Review artifacts, dependency notices, corresponding source, signatures and OS tests before publication. Never instruct learners to bypass operating-system warnings.
 
 
 ## Beta 1 exception
 
-The main-branch package workflow watches the single beta 1 release note. It builds from the merge commit, runs the portable, packaging and startup checks, attaches the source and license inventory, downloads the draft assets for checksum comparison and publishes a GitHub prerelease. An existing tag or release must be reviewed before retrying. The independent desktop-v workflow still only creates drafts. Beta 1 uses numeric 0.2.0 installer metadata and an explicit beta label inside the app. Subsequent installers must advance the numeric version for upgrades.
+The historical main-branch workflow watched the beta 1 release note. It built from the merge commit, ran the portable, packaging and startup checks, attached the source and license inventory, downloaded the draft assets for checksum comparison and published the 0.2 GitHub prerelease. An existing tag or release must be reviewed before retrying. The historical automatic beta workflow is retired; future builds produce review-only candidate artifacts. Beta 1 uses numeric 0.2.0 installer metadata and an explicit beta label inside the app. Subsequent installers must advance the numeric version for upgrades. Candidate manifests identify the source commit, platform assets and SHA-256 checksums; signatures are explicitly unverified.
 
 Native smoke checks cover Debian and NSIS install, launch and removal, a mounted DMG and process startup, RPM file listing and Arch package inspection. These do not cover MSI installation, macOS download quarantine, a clean Fedora or Arch desktop, or upgrades. The first general release still requires publisher signing review.
 

@@ -82,7 +82,7 @@ with sync_playwright() as runner:
     for view in ["lookup", "compose", "study", "sources"]:
         page.click(f'nav [href="#{view}"]')
         page.wait_for_selector("#"+view)
-        for width in [320, 768, 1280]:
+        for width in [320, 768, 1920, 1280]:
             page.set_viewport_size({"width": width, "height": 820})
             assert page.evaluate("document.documentElement.scrollWidth<=innerWidth"), (view, width)
         if axe:
@@ -92,6 +92,20 @@ with sync_playwright() as runner:
     page.click('nav [href="#lookup"]')
     page.select_option('#target-language','grc')
     assert page.input_value('#language')==page.input_value('#deck')=='grc'
+    page.select_option('#mode','english')
+    page.fill('#query','bank')
+    page.locator('#sense').select_option(label=next(x for x in page.locator('#sense option').all_text_contents() if 'sloping land' in x))
+    assert 'ὄχθη' in page.inner_text('#related')
+    for width in [320, 768, 1920, 1280]:
+        page.set_viewport_size({'width':width,'height':820})
+        assert page.evaluate("document.documentElement.scrollWidth<=innerWidth"), ("English sense",width)
+    if axe:
+        assert not page.evaluate("async()=> (await axe.run(document, {runOnly:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']})).violations.map(v=>v.id)")
+    assert page.locator('#results').is_hidden()
+    page.locator('#sense').select_option(label=next(x for x in page.locator('#sense option').all_text_contents() if 'flight maneuver' in x))
+    assert 'No editorial concept link' in page.inner_text('#related')
+    page.select_option('#mode','standard')
+    page.fill('#query','λόγου')
     assert 'Genitive singular' in page.inner_text('#results')
     page.fill('#query','δημοκρατία')
     page.click('#results details summary >> nth=0')
@@ -115,7 +129,7 @@ with sync_playwright() as runner:
             page.get_by_text(letter,exact=True).and_(page.locator('#keyboard button')).click()
         assert page.input_value('#query')==prefix
         assert page.locator('#results article').count()
-        for width in [320,768,1280]:
+        for width in [320,768,1920,1280]:
             page.set_viewport_size({'width':width,'height':820})
             assert page.evaluate("document.documentElement.scrollWidth<=innerWidth"), (lang,width)
         if axe:
@@ -138,6 +152,15 @@ with sync_playwright() as runner:
     page.click('#details button:text("See dictionary")')
     assert page.input_value('#target-language')=='hbo'
     page.select_option('#target-language','la')
+    page.click('nav [href="#compose"]')
+    page.locator('#find-english').evaluate('(node)=>node.open=true')
+    page.fill('#english-word','be')
+    assert 'sum' in page.inner_text('#choices')
+    page.locator('#compose-sense').select_option(label=next(x for x in page.locator('#compose-sense option').all_text_contents() if 'quality of being' in x))
+    assert 'sum' in page.inner_text('#choices')
+    page.uncheck('#show-gloss')
+    assert page.locator('#palette small').count()==0
+    page.check('#show-gloss')
     page.click('nav [href="#study"]')
     page.click("#study-content button:text('Start practice')")
     page.fill("#recall-answer", "private-sample-answer")
