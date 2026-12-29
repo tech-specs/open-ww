@@ -8,3 +8,4 @@ site/sw.js
 site/icon.png
 desktop/src-tauri/icons/icon.icns
 __pycache__/
+site/references.js

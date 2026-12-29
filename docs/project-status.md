@@ -1,10 +1,11 @@
-# 0.2 preview status
+# 0.3 preview status
 
 ## Delivered in source
 
 - Shared browser and desktop UI in [site](../site). The [build](../tools/build.py) also produces a self-contained HTML file and a revisioned offline cache for HTTPS and localhost.
 - [Local Latin engine](../site/engine.js) with prefix suggestions, English definition substring search, spelling and quantity modes and candidate tables. The results view displays at most 20 records. The word inspector previews two. No language model, remote lookup or sentence grading.
-- [Editor](../site/app.js) with language-tagged words, notes, reordering within a sentence, paragraph preview, undo, redo and local persistence. JSON schema 1 stores the title and ordered sentences, each with a note and words. A word carries form, language code and note. Limits are 100 sentences, 100 words per sentence, 500 words overall and 500,000 UTF-8 bytes. Text limits in UTF-16 code units are 100 for a title or word, 300 for a word note and 500 for a sentence note.
+- [Greek and Hebrew lookup](../site/languages.js) uses indexed lexica, a limited set of teaching tables and an alphabet browser. [Try both languages](language-guide.md). See the [attribution record](data-provenance.md#greek-and-hebrew-reference-editions).
+- [Editor](../site/app.js) with language-tagged words, notes, reordering within a sentence, paragraph preview, undo, redo and local persistence. JSON schema 1 stores the title and ordered sentences, each with a note and words. A word carries form, language code and note. Limits are 100 sentences, 100 words per sentence, 500 words overall and 500,000 UTF-8 bytes. Text limits in UTF-16 code units are 100 for a title or ordinary word, 256 for Greek (grc) and Hebrew (hbo) words, 300 for a word note and 500 for a sentence note.
 - [Practice](../site/learning.js) uses illustrative records. Draft practice selects matching examples by form and profile. It never uses custom notes as answer keys.
 - [Desktop](desktop-distribution.md) packaging targets, dependency lock, CI and tagged draft workflow. This branch does not deploy a live site.
 

@@ -9,7 +9,7 @@ trap 'hdiutil detach "$mount"' EXIT
 ditto "$mount/Open Words Workbench.app" "$RUNNER_TEMP/test.app"
 binary="$RUNNER_TEMP/test.app/Contents/MacOS/open-ww"
 test -x "$binary"
-for name in index.html app.css engine.js app.js learning.js words.js; do
+for name in index.html app.css engine.js languages.js references.js app.js learning.js words.js; do
   cmp "site/$name" "$RUNNER_TEMP/test.app/Contents/Resources/study/$name"
 done
 file "$binary"

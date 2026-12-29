@@ -7,7 +7,7 @@ deb=$(realpath "$bundle"/deb/*.deb)
 pkg=$(dpkg-deb -f "$deb" Package)
 sudo apt-get install -y "$deb"
 test -x /usr/bin/open-ww
-for name in index.html app.css engine.js app.js learning.js words.js; do
+for name in index.html app.css engine.js languages.js references.js app.js learning.js words.js; do
   cmp "site/$name" "$(dpkg -L "$pkg" | grep -F "/study/$name")"
 done
 # xdotool is a CI window probe only. Do not silently rely on it at runtime.

@@ -6,9 +6,9 @@ cp desktop/src-tauri/target/release/bundle/pacman/*.tar.gz dist/arch/image.tar.g
 cd dist/arch
 cat >PKGBUILD <<'PKG'
 pkgname=open-ww
-pkgver=0.2.0beta1
+pkgver=0.3.0beta1
 pkgrel=1
-pkgdesc='Offline Latin dictionary and writing desk'
+pkgdesc='Offline ancient language dictionaries and writing desk'
 arch=('x86_64')
 url='https://github.com/tech-specs/open-ww'
 license=('GPL-2.0-only' 'MIT')

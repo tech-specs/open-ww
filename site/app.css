@@ -98,3 +98,24 @@ label,select{max-width:100%}
 }
 .download{display:inline-block;color:white;background:#10594e;border-radius:.5em;padding:.8rem 1.2rem;font-weight:650}
 header .row .row{padding:0}
+.study-bar{margin:0 0 1rem}
+.study-bar label{font-size:1.05em}
+#target-language{font-weight:600;border-color:var(--green)}
+#alphabet{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(7em,100%),1fr));gap:.4em;margin:1em 0}
+#alphabet button{text-align:center}
+#alphabet bdi,#keyboard button,#passage button,#samples button:lang(hbo),#samples button:lang(grc){font:1.3em/1.6 Georgia,serif}
+#alphabet small{display:block;font-size:.85em}
+#keyboard{gap:.2rem;margin-bottom:.6rem}
+#keyboard button{min-width:44px;padding:.12rem .4rem}
+#passage{margin:.8rem 0}
+#page-entries details{border-top:1px solid var(--edge)}
+#page-entries summary bdi{font:1.35em/1.6 Georgia,serif;margin-inline-end:.75em}
+#page-entries summary span{font-weight:400}
+.article-text{white-space:pre-wrap;line-height:1.8;overflow-wrap:anywhere;max-height:26rem;overflow:auto}
+#prefix{width:min(16rem,100%)}
+#query:lang(hbo),bdi:lang(hbo),.learning-term:lang(hbo){font-family:"Times New Roman",serif;font-style:normal;line-height:1.65}
+#query:lang(grc),bdi:lang(grc){line-height:1.55}
+.tokens[dir=rtl] button{text-align:right}
+.tag.Reference{background:#f3e8f6;color:#62386b}
+#page-entries summary,#reference-panel summary{min-height:44px}
+#reference-panel .paper{padding-block:.65rem}
