@@ -98,10 +98,11 @@ function normalizeStudyText(value) {
 }
 
 // Draft practice identity is exact displayed spelling: NFC, trim and case
-// folding only. Combining marks, vowel points, cantillation and Greek accents
-// stay. Dictionary fold (strip marks, equate σ/ς) is for lookup, not review.
+// folding, then NFC again so Greek uppercase accents recompose. Combining
+// marks, vowel points, cantillation and accents stay. Dictionary fold
+// (strip marks, equate σ/ς) is for lookup, not review.
 function practiceIdentity(lang, form) {
-  return String(lang ?? '') + ':' + String(form ?? '').normalize('NFC').trim().toLowerCase();
+  return String(lang ?? '') + ':' + String(form ?? '').normalize('NFC').trim().toLowerCase().normalize('NFC');
 }
 
 function samePractice(a, b) {

@@ -76,6 +76,8 @@ test('practice identity keeps Greek accents and Hebrew points and allows only NF
   assert.equal(same('grc', 'βίος', 'βιός'), false);
   assert.equal(same('grc', 'βίος', 'βιος'), false);
   assert.equal(same('grc', 'λόγος', 'λόγος'), true);
+  assert.equal(same('grc', 'λόγος', 'ΛΌΓΟΣ'), true);
+  assert.equal(same('grc', 'ΐ', 'Ϊ́'), true);
   assert.equal(same('grc', 'γράφει', 'γραφει'), false);
   assert.equal(same('hbo', 'מֶלֶךְ', 'מָלַךְ'), false);
   assert.equal(same('hbo', 'מֶלֶךְ', 'מלך'), false);
@@ -90,6 +92,7 @@ test('draft practice offers the intended teaching lemma, not a diacritic neighbo
   const forms = selected => selected.map(item => item.lang + ':' + item.form);
 
   assert.deepEqual(forms(selectDraftPractice(draft([['grc', 'βίος']]), examples)), ['grc:βίος']);
+  assert.deepEqual(forms(selectDraftPractice(draft([['grc', 'ΒΊΟΣ']]), examples)), ['grc:βίος']);
   assert.deepEqual(forms(selectDraftPractice(draft([['grc', 'βιός']]), examples)), []);
   assert.deepEqual(forms(selectDraftPractice(draft([['grc', 'βιος']]), examples)), []);
   assert.deepEqual(forms(selectDraftPractice(draft([['grc', 'βίος'.normalize('NFD')]]), examples)), ['grc:βίος']);
