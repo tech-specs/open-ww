@@ -1,7 +1,7 @@
 'use strict';
 if (globalThis.Words && globalThis.Languages && globalThis.wwRefs) {
   const $ = id => document.getElementById(id);
-  const {validate,normalize} = Words;
+  const {validate} = Words;
   const {packs,lookup,fold} = Languages;
   const targetKey='open-ww.target.v1';
   let target='la';
@@ -550,7 +550,7 @@ if (globalThis.Words && globalThis.Languages && globalThis.wwRefs) {
   const study=mountReviewWidget($('study-content'),()=>{
     const deck=$('deck').value;
     const examples=Object.entries(sets).flatMap(([lang,[,items]])=>items.map(([form,gloss])=>({form,gloss,lang,id:lang+':'+form})));
-    return examples.filter(e=>deck==='draft'?doc.sentences.some(s=>s.words.some(w=>w.lang===e.lang&&(packs[e.lang]?fold(w.form)===fold(e.form):normalize(w.form)===normalize(e.form)))):e.lang===deck);
+    return deck==='draft'?selectDraftPractice(doc.sentences,examples):examples.filter(e=>e.lang===deck);
   },()=>$('deck').selectedOptions[0].textContent);
   $('deck').onchange=()=>study.reset();
   $('clear-review').onclick=()=>{

@@ -97,6 +97,25 @@ function normalizeStudyText(value) {
   return String(value ?? '').normalize('NFC').trim().replace(/\s+/g, ' ').toLowerCase();
 }
 
+// Draft practice identity is exact displayed spelling: NFC, trim and case
+// folding only. Combining marks, vowel points, cantillation and Greek accents
+// stay. Dictionary fold (strip marks, equate σ/ς) is for lookup, not review.
+function practiceIdentity(lang, form) {
+  return String(lang ?? '') + ':' + String(form ?? '').normalize('NFC').trim().toLowerCase();
+}
+
+function samePractice(a, b) {
+  return practiceIdentity(a?.lang, a?.form) === practiceIdentity(b?.lang, b?.form);
+}
+
+function selectDraftPractice(sentences, examples) {
+  return (examples || []).filter(example =>
+    (sentences || []).some(sentence =>
+      (sentence.words || []).some(word => samePractice(word, example))
+    )
+  );
+}
+
 function mountPreferences(document, onChange = () => {}) {
   let preferences = readPreferences();
   const dialog = document.querySelector('#learning-settings');
@@ -274,4 +293,4 @@ function mountReviewWidget(root, getEntries, getLanguage = () => 'Language') {
   return { refresh, reset() { context = ''; refresh(); } };
 }
 
-if (typeof module !== 'undefined') module.exports = {readPreferences, writePreferences, readReviewState, getDueEntries, recordReview, normalizeStudyText};
+if (typeof module !== 'undefined') module.exports = {readPreferences, writePreferences, readReviewState, getDueEntries, recordReview, normalizeStudyText, practiceIdentity, samePractice, selectDraftPractice};
